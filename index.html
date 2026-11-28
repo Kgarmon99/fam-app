@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="description" content="FAM — the Garmon family hub for building generational wealth together.">
+  <meta name="description" content="FAM — for descendants of Cora Mae Walker. Build generational wealth together.">
   <meta name="theme-color" content="#0c0c12">
-  <title>FAM — Build Generational Wealth Together</title>
+  <title>FAM — Descendants of Cora Mae Walker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css">
@@ -16,15 +16,16 @@
     <div id="splash-screen" class="screen active">
       <div class="splash-content">
         <div class="logo-mark">FAM</div>
-        <h1 class="splash-title">Build Wealth.<br>Stay Connected.</h1>
-        <p class="splash-subtitle">Your family’s private hub for goals, net worth, and financial literacy — built for the people you love.</p>
+        <p class="splash-kicker">Descendants of Cora Mae Walker</p>
+        <h1 class="splash-title">Her Line.<br>Our Wealth.</h1>
+        <p class="splash-subtitle">A private hub for everyone who comes from Cora Mae Walker — genealogy, shared goals, and generational wealth.</p>
         <div class="splash-stats">
-          <div class="stat"><span class="stat-num">Together</span><span class="stat-label">shared goals & assets</span></div>
-          <div class="stat"><span class="stat-num">Private</span><span class="stat-label">data stays on device</span></div>
+          <div class="stat"><span class="stat-num">🌹</span><span class="stat-label">Cora Mae at the head</span></div>
+          <div class="stat"><span class="stat-num">Tree</span><span class="stat-label">grow the lineage</span></div>
         </div>
         <button class="btn-primary" onclick="app.navigate('onboarding')">Get Started</button>
         <button class="btn-ghost" onclick="app.login()">Open My Family</button>
-        <button class="btn-skip" onclick="app.continueAsGuest()">Quick start as Garmon Family</button>
+        <button class="btn-skip" onclick="app.continueAsGuest()">Enter as Kahlil</button>
       </div>
       <div class="splash-pattern"></div>
     </div>
@@ -33,9 +34,9 @@
     <div id="onboarding-screen" class="screen">
       <div class="onboarding-slides">
         <div class="slide active" data-slide="0">
-          <div class="slide-icon">👨‍👩‍👧‍👦</div>
-          <h2>Connect Your Family</h2>
-          <p>Add parents, siblings, cousins, and elders. Everyone can switch profiles on a shared device.</p>
+          <div class="slide-icon">🌹</div>
+          <h2>Honor Cora Mae Walker</h2>
+          <p>She stands at the head of the tree. Add every descendant — children, grandchildren, and beyond.</p>
         </div>
         <div class="slide" data-slide="1">
           <div class="slide-icon">📈</div>
@@ -67,15 +68,15 @@
     <div id="signup-screen" class="screen">
       <div class="auth-card">
         <div class="logo-mark small">FAM</div>
-        <h2>Start Your Family Hub</h2>
-        <p class="auth-subtitle">No accounts — just your family on this device</p>
+        <h2>Join the Line</h2>
+        <p class="auth-subtitle">For descendants of Cora Mae Walker — saved on this device</p>
         <div class="form-group">
           <label>Your Name</label>
           <input type="text" placeholder="Kahlil" id="signup-name" autocomplete="name">
         </div>
         <div class="form-group">
           <label>Family Name</label>
-          <input type="text" placeholder="The Garmon Family" id="signup-family" autocomplete="organization">
+          <input type="text" placeholder="Descendants of Cora Mae Walker" id="signup-family" value="Descendants of Cora Mae Walker" autocomplete="organization">
         </div>
         <button class="btn-primary full" onclick="app.signup()">Create Family Hub</button>
         <p class="auth-footer">Already set up here? <a onclick="app.login()">Open existing</a></p>
@@ -117,6 +118,7 @@
       <main class="app-content" id="app-content">
         <!-- DASHBOARD -->
         <div id="view-dashboard" class="view active">
+          <div class="matriarch-banner" id="matriarch-banner" onclick="app.navigate('family')"></div>
           <div class="wealth-card">
             <div class="wealth-header">
               <span class="wealth-label">Family Net Worth</span>
@@ -162,14 +164,15 @@
           </div>
         </div>
 
-        <!-- FAMILY -->
+        <!-- FAMILY / GENEALOGY -->
         <div id="view-family" class="view">
-          <h2 class="view-title">Your Family</h2>
-          <p class="view-sub" id="family-name-label">Our Family</p>
+          <h2 class="view-title">Family Tree</h2>
+          <p class="view-sub" id="family-name-label">Descendants of Cora Mae Walker</p>
+          <p class="hint-text" id="descendant-count">0 descendants</p>
           <div class="family-tree" id="family-tree"></div>
-          <button class="btn-primary full" onclick="app.showModal('invite')">+ Add Family Member</button>
-          <div class="section-header"><h3>Family Members</h3></div>
-          <p class="hint-text">Tap a member to act as them (activity & chat attribution).</p>
+          <button class="btn-primary full" onclick="app.showModal('invite')">+ Add Descendant</button>
+          <div class="section-header"><h3>Everyone on the Tree</h3></div>
+          <p class="hint-text">Tap someone to place them under a parent or act as them.</p>
           <div class="member-list" id="member-list"></div>
         </div>
 
@@ -270,7 +273,8 @@
             <button class="menu-item" onclick="app.copyShareLink()"><span>🔗</span> Copy site link</button>
             <button class="menu-item" onclick="app.exportData()"><span>⬇️</span> Export backup</button>
             <button class="menu-item" onclick="app.importData()"><span>⬆️</span> Import backup</button>
-            <button class="menu-item" onclick="app.showModal('invite')"><span>👋</span> Add family member</button>
+            <button class="menu-item" onclick="app.showModal('invite')"><span>🌳</span> Add descendant</button>
+            <button class="menu-item" onclick="app.navigate('family')"><span>🌹</span> View genealogy</button>
             <button class="menu-item danger" onclick="app.signOut()"><span>🚪</span> Close hub</button>
             <button class="menu-item danger" onclick="app.resetAll()"><span>🗑️</span> Erase this device</button>
           </div>
@@ -321,34 +325,76 @@
     <div class="modal-overlay" id="modal-overlay" onclick="app.hideModal()"></div>
 
     <div class="modal" id="modal-invite">
-      <h3>Add Family Member</h3>
-      <p>Add someone to this hub. Share the site link so they can open it on their phone too.</p>
-      <div class="form-group">
-        <label>Name</label>
-        <input type="text" placeholder="Mom, Dad, Sarah…" id="invite-name">
+      <h3 id="modal-invite-title">Add Descendant</h3>
+      <div id="invite-form">
+        <p>Place them under someone already on Cora Mae Walker’s tree.</p>
+        <div class="form-group">
+          <label>Name</label>
+          <input type="text" placeholder="Full name" id="invite-name">
+        </div>
+        <div class="form-group">
+          <label>Parent on the tree</label>
+          <select id="invite-parent"></select>
+        </div>
+        <div class="form-group">
+          <label>Relationship to parent</label>
+          <select id="invite-relation">
+            <option>Child</option>
+            <option>Descendant</option>
+            <option>Spouse</option>
+            <option>Sibling</option>
+            <option>Cousin</option>
+            <option>Other</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label>Birth year (optional)</label>
+          <input type="number" placeholder="e.g. 1952" id="invite-year" min="1850" max="2030">
+        </div>
+        <div class="form-group">
+          <label>Hub role</label>
+          <select id="invite-role">
+            <option>Contributor</option>
+            <option>Learner</option>
+            <option>Viewer</option>
+            <option>Admin</option>
+          </select>
+        </div>
+        <button class="btn-primary full" id="invite-submit" onclick="app.sendInvite()">Add to Tree</button>
       </div>
-      <div class="form-group">
-        <label>Relationship</label>
-        <select id="invite-relation">
-          <option>Parent</option>
-          <option>Sibling</option>
-          <option>Child</option>
-          <option>Spouse</option>
-          <option>Grandparent</option>
-          <option>Cousin</option>
-          <option>Other</option>
-        </select>
+      <div id="person-editor" class="hidden">
+        <div class="person-hero">
+          <span class="person-hero-avatar" id="person-avatar-display">🌹</span>
+          <div>
+            <strong id="person-name-display">Name</strong>
+            <p id="person-detail"></p>
+          </div>
+        </div>
+        <input type="hidden" id="person-id">
+        <div id="person-parent-wrap">
+          <div class="form-group">
+            <label>Parent on the tree</label>
+            <select id="person-parent"></select>
+          </div>
+          <div class="form-group">
+            <label>Relationship</label>
+            <select id="person-relation">
+              <option>Child</option>
+              <option>Descendant</option>
+              <option>Spouse</option>
+              <option>Sibling</option>
+              <option>Cousin</option>
+              <option>Other</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Birth year (optional)</label>
+            <input type="number" id="person-year" placeholder="e.g. 1952" min="1850" max="2030">
+          </div>
+        </div>
+        <button class="btn-primary full" id="person-save" onclick="app.savePersonLineage()">Save on Tree</button>
+        <button class="btn-ghost full" id="person-act" style="margin-top:10px">Close</button>
       </div>
-      <div class="form-group">
-        <label>Role</label>
-        <select id="invite-role">
-          <option>Contributor</option>
-          <option>Learner</option>
-          <option>Viewer</option>
-          <option>Admin</option>
-        </select>
-      </div>
-      <button class="btn-primary full" onclick="app.sendInvite()">Add Member</button>
     </div>
 
     <div class="modal" id="modal-add-goal">

@@ -97,6 +97,12 @@ html, body {
   margin-bottom:14px;
 }
 
+.splash-kicker {
+  font-size:12px; font-weight:700; letter-spacing:1.4px;
+  text-transform:uppercase; color:var(--accent);
+  margin-bottom:10px;
+}
+
 .splash-subtitle {
   font-size:15px; color:var(--text-secondary);
   line-height:1.55; max-width:300px; margin:0 auto 28px;
@@ -387,41 +393,117 @@ html, body {
 .quick-icon { font-size:24px; }
 
 /* =============================================
-   FAMILY VIEW
+   FAMILY / GENEALOGY VIEW
    ============================================= */
 .view-title { font-size:22px; font-weight:700; margin-bottom:6px; }
 
+.matriarch-banner {
+  display:flex; align-items:center; gap:12px;
+  padding:14px 16px; border-radius:var(--radius-md);
+  background:linear-gradient(135deg, rgba(212,168,83,0.18), rgba(212,168,83,0.05));
+  border:1px solid rgba(212,168,83,0.28);
+  cursor:pointer;
+}
+.matriarch-banner .honor-rose { font-size:26px; }
+.matriarch-banner strong { display:block; font-size:14px; margin-bottom:2px; }
+.matriarch-banner em {
+  font-style:normal; font-size:12px; color:var(--text-secondary);
+}
+
 .family-tree {
   background:var(--bg-card); border-radius:var(--radius-lg);
-  padding:24px 16px; text-align:center;
+  padding:20px 14px 18px;
   border:1px solid rgba(255,255,255,0.04);
+  overflow:hidden;
 }
-.tree-root {
-  display:inline-flex; flex-direction:column; align-items:center; gap:4px;
+
+.tree-dedication { text-align:center; margin-bottom:18px; }
+.tree-dedication-label {
+  display:inline-block; font-size:10px; font-weight:700;
+  letter-spacing:1.2px; text-transform:uppercase; color:var(--accent);
+  margin-bottom:6px;
 }
-.tree-avatar {
-  width:56px; height:56px; border-radius:50%;
-  background:var(--gradient-gold);
-  display:flex; align-items:center; justify-content:center;
-  font-size:24px;
-  box-shadow:0 4px 16px rgba(212,168,83,0.3);
+.tree-dedication h3 {
+  font-family:'Playfair Display',serif;
+  font-size:20px; font-weight:700; margin-bottom:4px;
 }
-.tree-name { font-size:14px; font-weight:700; }
-.tree-role { font-size:11px; color:var(--accent); }
-.tree-connector {
-  width:2px; height:24px; background:rgba(212,168,83,0.3); margin:6px auto;
+.tree-dedication p { font-size:12px; color:var(--text-muted); }
+
+.genealogy { display:flex; flex-direction:column; gap:4px; }
+.gen-row { display:flex; flex-direction:column; align-items:stretch; gap:8px; }
+.gen-label {
+  font-size:11px; font-weight:700; text-transform:uppercase;
+  letter-spacing:0.8px; color:var(--text-muted); text-align:center;
 }
-.tree-branches {
-  display:flex; justify-content:center; gap:16px; flex-wrap:wrap;
+.gen-rail {
+  width:2px; height:14px; margin:0 auto;
+  background:linear-gradient(to bottom, rgba(212,168,83,0.5), rgba(212,168,83,0.15));
+  border-radius:2px;
 }
-.tree-branch {
+.gen-people {
+  display:flex; gap:10px; justify-content:center; flex-wrap:wrap;
+  padding:4px 2px 10px;
+}
+
+.gen-node {
+  width:108px; padding:12px 8px;
+  background:var(--bg-elevated); border:1px solid rgba(255,255,255,0.06);
+  border-radius:var(--radius-md); color:var(--text);
   display:flex; flex-direction:column; align-items:center; gap:4px;
+  cursor:pointer; font-family:inherit;
+  transition:transform 0.2s, border-color 0.2s, background 0.2s;
 }
-.tree-branch .tree-avatar {
-  width:44px; height:44px; font-size:18px;
-  background:var(--bg-elevated); box-shadow:none;
+.gen-node:active { transform:scale(0.96); }
+.gen-node.active { border-color:rgba(212,168,83,0.45); background:rgba(212,168,83,0.1); }
+.gen-node.matriarch {
+  width:140px; padding:16px 10px;
+  background:linear-gradient(160deg, rgba(212,168,83,0.22), rgba(26,26,36,0.9));
+  border-color:rgba(212,168,83,0.45);
+  box-shadow:0 8px 24px rgba(212,168,83,0.15);
 }
-.tree-branch .tree-name { font-size:12px; }
+.gen-avatar {
+  width:44px; height:44px; border-radius:50%;
+  background:var(--bg-card); display:flex; align-items:center; justify-content:center;
+  font-size:22px; margin-bottom:2px;
+}
+.gen-node.matriarch .gen-avatar {
+  width:56px; height:56px; font-size:28px;
+  background:var(--gradient-gold);
+  box-shadow:0 4px 16px rgba(212,168,83,0.35);
+}
+.gen-name { font-size:12px; font-weight:700; text-align:center; line-height:1.25; }
+.gen-node.matriarch .gen-name { font-size:14px; }
+.gen-meta {
+  font-size:10px; color:var(--text-muted); text-align:center; line-height:1.3;
+}
+
+.unplaced-box {
+  margin-top:12px; padding:14px;
+  border-radius:var(--radius-md);
+  border:1px dashed rgba(251,191,36,0.35);
+  background:rgba(251,191,36,0.06);
+}
+.unplaced-box h4 { font-size:13px; margin-bottom:4px; color:var(--warning); }
+.unplaced-box p { font-size:12px; color:var(--text-secondary); margin-bottom:10px; }
+
+.member-item.matriarch-row {
+  border-color:rgba(212,168,83,0.3);
+  background:rgba(212,168,83,0.08);
+}
+
+.hidden { display:none !important; }
+.person-hero {
+  display:flex; align-items:center; gap:12px;
+  margin-bottom:16px; text-align:left;
+}
+.person-hero-avatar {
+  width:52px; height:52px; border-radius:50%;
+  background:var(--gradient-gold);
+  display:flex; align-items:center; justify-content:center; font-size:26px;
+}
+.person-hero strong { display:block; font-size:16px; }
+.person-hero p { font-size:12px; color:var(--text-secondary); margin-top:2px; }
+.btn-ghost.full { max-width:none; width:100%; }
 
 .member-list { display:flex; flex-direction:column; gap:10px; }
 .member-item {

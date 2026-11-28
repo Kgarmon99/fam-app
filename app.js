@@ -1,4 +1,17 @@
-const STORAGE_KEY = 'fam-garmon-v1';
+const STORAGE_KEY = 'fam-walker-v2';
+const LEGACY_KEYS = ['fam-garmon-v1'];
+
+const MATRIARCH = {
+  id: 'cora-mae-walker',
+  name: 'Cora Mae Walker',
+  role: 'Matriarch',
+  avatar: '🌹',
+  relation: 'Matriarch',
+  parentId: null,
+  isMatriarch: true,
+};
+
+const FAMILY_DEFAULT = 'Descendants of Cora Mae Walker';
 
 const ASSET_TYPES = [
   { id: 'real_estate', label: 'Real Estate', icon: '🏠' },
@@ -10,6 +23,19 @@ const ASSET_TYPES = [
 ];
 
 const ROLES = ['Admin', 'Contributor', 'Learner', 'Viewer'];
+
+const GEN_LABELS = [
+  'Matriarch',
+  'Children',
+  'Grandchildren',
+  'Great-grandchildren',
+  '2nd Great-grandchildren',
+  '3rd Great-grandchildren',
+  '4th Great-grandchildren',
+  '5th Great-grandchildren',
+];
+
+const AVATARS = ['👨', '👩', '👧', '👦', '🧓', '🧔', '👩‍🦱', '👨‍🦳', '🧑', '👶', '👵', '👴'];
 
 const LESSONS = [
   {
@@ -65,9 +91,15 @@ const LESSONS = [
 const Store = {
   load() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      let raw = localStorage.getItem(STORAGE_KEY);
+      if (!raw) {
+        for (const key of LEGACY_KEYS) {
+          raw = localStorage.getItem(key);
+          if (raw) break;
+        }
+      }
       if (!raw) return null;
-      return JSON.parse(raw);
+      return this.normalize(JSON.parse(raw));
     } catch {
       return null;
     }
@@ -79,31 +111,88 @@ const Store = {
 
   clear() {
     localStorage.removeItem(STORAGE_KEY);
+    LEGACY_KEYS.forEach((k) => localStorage.removeItem(k));
   },
 
-  blank(name, familyName) {
+  ensureMatriarch(members) {
+    const list = Array.isArray(members) ? members.slice() : [];
+    let cora = list.find((m) => m.isMatriarch || m.id === MATRIARCH.id || m.name === MATRIARCH.name);
+    if (!cora) {
+      cora = { ...MATRIARCH, createdAt: Date.now() };
+      list.unshift(cora);
+    } else {
+      cora.isMatriarch = true;
+      cora.parentId = null;
+      cora.name = MATRIARCH.name;
+      cora.avatar = cora.avatar || MATRIARCH.avatar;
+      cora.role = 'Matriarch';
+      cora.relation = 'Matriarch';
+      if (cora.id !== MATRIARCH.id) {
+        const oldId = cora.id;
+        cora.id = MATRIARCH.id;
+        list.forEach((m) => {
+          if (m.parentId === oldId) m.parentId = MATRIARCH.id;
+        });
+      }
+    }
+    list.forEach((m) => {
+      if (m.id === MATRIARCH.id) return;
+      if (m.parentId === undefined) m.parentId = null;
+    });
+    return list;
+  },
+
+  normalize(state) {
+    if (!state || typeof state !== 'object') return null;
+    state.version = 2;
+    state.familyName = state.familyName || FAMILY_DEFAULT;
+    state.matriarchName = MATRIARCH.name;
+    state.members = this.ensureMatriarch(state.members);
+    if (!state.members.find((m) => m.id === state.currentMemberId)) {
+      const admin = state.members.find((m) => m.role === 'Admin' && !m.isMatriarch);
+      state.currentMemberId = admin?.id || state.members.find((m) => !m.isMatriarch)?.id || MATRIARCH.id;
+    }
+    state.assets = state.assets || [];
+    state.goals = state.goals || [];
+    state.activity = state.activity || [];
+    state.chat = state.chat || [];
+    state.completedLessons = state.completedLessons || [];
+    state.netWorthHistory = state.netWorthHistory || [{ t: Date.now(), v: 0 }];
+    return state;
+  },
+
+  blank(name, familyName, attachToMatriarch = true) {
     const now = Date.now();
+    const cora = { ...MATRIARCH, createdAt: now };
     const you = {
       id: uid(),
       name: name || 'You',
       role: 'Admin',
       avatar: '👑',
-      relation: 'Self',
+      relation: 'Descendant',
+      parentId: attachToMatriarch ? MATRIARCH.id : null,
       createdAt: now,
     };
-    return {
-      version: 1,
-      familyName: familyName || 'Our Family',
+    return this.normalize({
+      version: 2,
+      familyName: familyName || FAMILY_DEFAULT,
       currentMemberId: you.id,
-      members: [you],
+      members: [cora, you],
       assets: [],
       goals: [],
       activity: [
         {
           id: uid(),
+          icon: '🌹',
+          title: `In honor of ${MATRIARCH.name}`,
+          desc: 'Matriarch of this family line',
+          time: now,
+        },
+        {
+          id: uid(),
           icon: '✨',
-          title: `${you.name} started the family hub`,
-          desc: familyName || 'Our Family',
+          title: `${you.name} opened the descendant hub`,
+          desc: familyName || FAMILY_DEFAULT,
           time: now,
         },
       ],
@@ -112,9 +201,27 @@ const Store = {
       netWorthHistory: [{ t: now, v: 0 }],
       createdAt: now,
       updatedAt: now,
-    };
+    });
   },
 };
+
+function generationOf(member, members, memo = {}) {
+  if (!member) return 0;
+  if (member.isMatriarch || member.id === MATRIARCH.id || !member.parentId) {
+    return member.isMatriarch || member.id === MATRIARCH.id ? 0 : -1;
+  }
+  if (memo[member.id] != null) return memo[member.id];
+  memo[member.id] = -2; // cycle guard
+  const parent = members.find((m) => m.id === member.parentId);
+  const g = generationOf(parent, members, memo);
+  memo[member.id] = g < 0 ? -1 : g + 1;
+  return memo[member.id];
+}
+
+function generationLabel(g) {
+  if (g < 0) return 'Lineage to place';
+  return GEN_LABELS[g] || `Generation ${g}`;
+}
 
 function uid() {
   return Math.random().toString(36).slice(2, 10) + Date.now().toString(36).slice(-4);
@@ -241,28 +348,28 @@ const app = {
 
   signup() {
     const name = document.getElementById('signup-name').value.trim();
-    const family = document.getElementById('signup-family').value.trim();
-    if (!name || !family) {
-      this.showToast('Add your name and family name');
+    const family = document.getElementById('signup-family').value.trim() || FAMILY_DEFAULT;
+    if (!name) {
+      this.showToast('Add your name');
       return;
     }
-    this.state = Store.blank(name, family);
+    this.state = Store.blank(name, family, false);
     Store.save(this.state);
-    this.showToast('Welcome to ' + family);
-    setTimeout(() => this.navigate('dashboard'), 500);
+    this.showToast('Welcome — place yourself under ' + MATRIARCH.name + "'s line");
+    setTimeout(() => this.navigate('family'), 500);
   },
 
   continueAsGuest() {
-    this.state = Store.blank('Kahlil', 'Garmon Family');
+    this.state = Store.blank('Kahlil', FAMILY_DEFAULT, false);
     Store.save(this.state);
-    this.navigate('dashboard');
+    this.navigate('family');
   },
 
   login() {
-    // Local app: if data exists, open it; otherwise send to setup
     const existing = Store.load();
     if (existing) {
       this.state = existing;
+      Store.save(this.state);
       this.navigate('dashboard');
       return;
     }
@@ -314,6 +421,12 @@ const app = {
   },
 
   renderDashboard() {
+    const honor = document.getElementById('matriarch-banner');
+    if (honor) {
+      const n = (this.state.members || []).filter((m) => !m.isMatriarch).length;
+      honor.innerHTML = `<span class="honor-rose">🌹</span><div><strong>In honor of ${escapeHtml(MATRIARCH.name)}</strong><em>${n} descendant${n === 1 ? '' : 's'} building generational wealth</em></div>`;
+    }
+
     const nw = this.netWorth();
     const el = document.getElementById('net-worth');
     if (el) el.textContent = money(nw);
@@ -370,53 +483,112 @@ const app = {
   renderFamily() {
     const tree = document.getElementById('family-tree');
     const members = this.state.members || [];
+    const memo = {};
+    const withGen = members.map((m) => ({ ...m, gen: generationOf(m, members, memo) }));
+
     if (tree) {
-      const admin = members.find((m) => m.role === 'Admin') || members[0];
-      const others = members.filter((m) => m.id !== admin?.id);
+      const placed = withGen.filter((m) => m.gen >= 0).sort((a, b) => a.gen - b.gen || a.name.localeCompare(b.name));
+      const unplaced = withGen.filter((m) => m.gen < 0);
+      const maxGen = placed.reduce((n, m) => Math.max(n, m.gen), 0);
+      const gens = [];
+      for (let g = 0; g <= maxGen; g++) gens.push(placed.filter((m) => m.gen === g));
+
       tree.innerHTML = `
-        <div class="tree-root">
-          <div class="tree-avatar">${admin?.avatar || '👑'}</div>
-          <div class="tree-name">${escapeHtml(admin?.name || 'You')}</div>
-          <div class="tree-role">${escapeHtml(admin?.role || 'Admin')}</div>
+        <div class="tree-dedication">
+          <span class="tree-dedication-label">Genealogy</span>
+          <h3>Line of ${escapeHtml(MATRIARCH.name)}</h3>
+          <p>${members.length} on the tree · build wealth across generations</p>
+        </div>
+        <div class="genealogy">
+          ${gens
+            .map((group, g) => {
+              if (!group.length) return '';
+              return `
+            <div class="gen-row" data-gen="${g}">
+              <div class="gen-label">${escapeHtml(generationLabel(g))}</div>
+              ${g > 0 ? '<div class="gen-rail"></div>' : ''}
+              <div class="gen-people">
+                ${group
+                  .map((m) => {
+                    const kids = members.filter((c) => c.parentId === m.id).length;
+                    const active = m.id === this.state.currentMemberId;
+                    return `
+                  <button type="button" class="gen-node ${m.isMatriarch ? 'matriarch' : ''} ${active ? 'active' : ''}"
+                    onclick="app.openPerson('${m.id}')">
+                    <span class="gen-avatar">${m.avatar || '👤'}</span>
+                    <span class="gen-name">${escapeHtml(m.name)}</span>
+                    <span class="gen-meta">${m.isMatriarch ? 'Head of the line' : escapeHtml(m.relation || 'Descendant')}${kids ? ' · ' + kids + ' child' + (kids > 1 ? 'ren' : '') : ''}</span>
+                  </button>`;
+                  })
+                  .join('')}
+              </div>
+            </div>`;
+            })
+            .join('')}
         </div>
         ${
-          others.length
-            ? `<div class="tree-connector"></div>
-        <div class="tree-branches">
-          ${others
-            .map(
-              (m) => `
-            <div class="tree-branch" onclick="app.switchMember('${m.id}')" title="Act as ${escapeHtml(m.name)}">
-              <div class="tree-avatar">${m.avatar}</div>
-              <div class="tree-name">${escapeHtml(m.name)}</div>
-            </div>`
-            )
-            .join('')}
-        </div>`
-            : `<p class="empty-hint">Invite family to grow the tree.</p>`
+          unplaced.length
+            ? `<div class="unplaced-box">
+            <h4>Still to place on the tree</h4>
+            <p>Connect these descendants to a parent so they appear under ${escapeHtml(MATRIARCH.name)}.</p>
+            <div class="gen-people">
+              ${unplaced
+                .map(
+                  (m) => `
+                <button type="button" class="gen-node" onclick="app.openPerson('${m.id}')">
+                  <span class="gen-avatar">${m.avatar || '👤'}</span>
+                  <span class="gen-name">${escapeHtml(m.name)}</span>
+                  <span class="gen-meta">Tap to set parent</span>
+                </button>`
+                )
+                .join('')}
+            </div>
+          </div>`
+            : ''
+        }
+        ${
+          maxGen < 1
+            ? `<p class="empty-hint">Add ${escapeHtml(MATRIARCH.name)}'s children, then grandchildren — grow the line.</p>`
+            : ''
         }`;
     }
 
     const list = document.getElementById('member-list');
     if (list) {
-      list.innerHTML = members
+      const sorted = withGen.slice().sort((a, b) => {
+        const ag = a.gen < 0 ? 999 : a.gen;
+        const bg = b.gen < 0 ? 999 : b.gen;
+        return ag - bg || a.name.localeCompare(b.name);
+      });
+      list.innerHTML = sorted
         .map((m) => {
           const active = m.id === this.state.currentMemberId;
+          const parent = members.find((p) => p.id === m.parentId);
           return `
-        <div class="member-item ${active ? 'active' : ''}" onclick="app.switchMember('${m.id}')">
+        <div class="member-item ${active ? 'active' : ''} ${m.isMatriarch ? 'matriarch-row' : ''}" onclick="app.openPerson('${m.id}')">
           <div class="member-avatar">${m.avatar}</div>
           <div class="member-info">
-            <div class="member-name">${escapeHtml(m.name)}${active ? ' · you' : ''}</div>
-            <div class="member-role">${escapeHtml(m.role)} · ${escapeHtml(m.relation || '')}</div>
+            <div class="member-name">${escapeHtml(m.name)}${active ? ' · you' : ''}${m.isMatriarch ? ' · 🌹' : ''}</div>
+            <div class="member-role">${escapeHtml(generationLabel(m.gen))}${parent ? ' · child of ' + escapeHtml(parent.name) : ''}</div>
           </div>
-          <button class="icon-tiny" onclick="event.stopPropagation();app.removeMember('${m.id}')" title="Remove">✕</button>
+          ${
+            m.isMatriarch
+              ? ''
+              : `<button class="icon-tiny" onclick="event.stopPropagation();app.removeMember('${m.id}')" title="Remove">✕</button>`
+          }
         </div>`;
         })
         .join('');
     }
 
     const famLabel = document.getElementById('family-name-label');
-    if (famLabel) famLabel.textContent = this.state.familyName;
+    if (famLabel) famLabel.textContent = this.state.familyName || FAMILY_DEFAULT;
+
+    const countEl = document.getElementById('descendant-count');
+    if (countEl) {
+      const descendants = members.filter((m) => !m.isMatriarch).length;
+      countEl.textContent = descendants + ' descendant' + (descendants === 1 ? '' : 's');
+    }
   },
 
   renderWealth() {
@@ -655,8 +827,19 @@ const app = {
     }
     if (type === 'invite') {
       document.getElementById('invite-name').value = '';
-      document.getElementById('invite-relation').value = 'Parent';
+      document.getElementById('invite-relation').value = 'Child';
       document.getElementById('invite-role').value = 'Contributor';
+      document.getElementById('invite-year').value = '';
+      this.fillParentSelect('invite-parent', MATRIARCH.id);
+      document.getElementById('person-editor')?.classList.add('hidden');
+      document.getElementById('invite-form')?.classList.remove('hidden');
+      document.getElementById('modal-invite-title').textContent = 'Add Descendant';
+      document.getElementById('invite-submit').textContent = 'Add to Tree';
+      document.getElementById('invite-submit').onclick = () => app.sendInvite();
+    }
+    if (type === 'person') {
+      document.getElementById('invite-form')?.classList.add('hidden');
+      document.getElementById('person-editor')?.classList.remove('hidden');
     }
     if (type === 'contribute') {
       document.getElementById('contribute-amount').value = '';
@@ -671,51 +854,173 @@ const app = {
     document.getElementById('modal-overlay')?.classList.remove('show');
     document.querySelectorAll('.modal').forEach((m) => m.classList.remove('show'));
     this.editingAssetId = null;
+    document.getElementById('invite-form')?.classList.remove('hidden');
+    document.getElementById('person-editor')?.classList.add('hidden');
+  },
+
+  fillParentSelect(selectId, selectedId) {
+    const sel = document.getElementById(selectId);
+    if (!sel) return;
+    const members = this.state.members || [];
+    const options = members
+      .map((m) => {
+        const g = generationOf(m, members);
+        const label = g < 0 ? `${m.name} (unplaced)` : `${m.name} · ${generationLabel(g)}`;
+        return `<option value="${m.id}" ${m.id === selectedId ? 'selected' : ''}>${escapeHtml(label)}</option>`;
+      })
+      .join('');
+    sel.innerHTML = `<option value="">— Not placed yet —</option>` + options;
+    if (selectedId) sel.value = selectedId;
   },
 
   sendInvite() {
     const name = document.getElementById('invite-name').value.trim();
     const relation = document.getElementById('invite-relation').value;
     const role = document.getElementById('invite-role').value;
+    const parentId = document.getElementById('invite-parent').value || null;
+    const year = document.getElementById('invite-year').value.trim();
     if (!name) {
       this.showToast('Enter their name');
       return;
     }
-    const avatars = ['👨', '👩', '👧', '👦', '🧓', '🧔', '👩‍🦱', '👨‍🦳'];
+    if (parentId === null || parentId === '') {
+      // allow unplaced
+    }
     const member = {
       id: uid(),
       name,
       role,
       relation,
-      avatar: avatars[this.state.members.length % avatars.length],
+      parentId: parentId || null,
+      birthYear: year ? Number(year) : null,
+      avatar: AVATARS[this.state.members.length % AVATARS.length],
       createdAt: Date.now(),
     };
     this.state.members.push(member);
+    const parent = this.state.members.find((m) => m.id === parentId);
     this.persist({
-      icon: '👋',
-      title: `${name} joined the family`,
-      desc: relation + ' · ' + role,
+      icon: '🌳',
+      title: `${name} added to the family tree`,
+      desc: parent ? `Child of ${parent.name}` : 'Lineage to place',
     });
     this.hideModal();
     this.renderAll();
-    this.showToast(name + ' added');
+    this.showToast(name + ' added to the tree');
+  },
 
-    const link = location.href.split('#')[0];
-    if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(link).catch(() => {});
+  openPerson(id) {
+    const m = this.state.members.find((x) => x.id === id);
+    if (!m) return;
+    if (!m.isMatriarch) this.switchMember(id);
+
+    this.showModal('invite');
+    // Reconfigure modal as person editor
+    document.getElementById('invite-form')?.classList.add('hidden');
+    document.getElementById('person-editor')?.classList.remove('hidden');
+    document.getElementById('modal-invite-title').textContent = m.isMatriarch ? 'Matriarch' : 'Edit Descendant';
+    document.getElementById('person-id').value = m.id;
+    document.getElementById('person-name-display').textContent = m.name;
+    document.getElementById('person-avatar-display').textContent = m.avatar || '👤';
+    document.getElementById('person-detail').textContent = m.isMatriarch
+      ? 'Head of this family line — every descendant branches from Cora Mae Walker.'
+      : `${m.relation || 'Descendant'} · ${m.role || ''}`;
+
+    const parentWrap = document.getElementById('person-parent-wrap');
+    const saveBtn = document.getElementById('person-save');
+    const actBtn = document.getElementById('person-act');
+    if (m.isMatriarch) {
+      parentWrap?.classList.add('hidden');
+      saveBtn?.classList.add('hidden');
+      if (actBtn) {
+        actBtn.classList.remove('hidden');
+        actBtn.textContent = 'Close';
+        actBtn.onclick = () => app.hideModal();
+      }
+    } else {
+      parentWrap?.classList.remove('hidden');
+      saveBtn?.classList.remove('hidden');
+      this.fillParentSelectSafe('person-parent', m.id, m.parentId);
+      document.getElementById('person-relation').value = m.relation || 'Descendant';
+      document.getElementById('person-year').value = m.birthYear || '';
+      if (actBtn) {
+        actBtn.classList.remove('hidden');
+        actBtn.textContent = 'Act as ' + m.name.split(' ')[0];
+        actBtn.onclick = () => {
+          app.switchMember(m.id);
+          app.hideModal();
+        };
+      }
     }
   },
 
+  fillParentSelectSafe(selectId, excludeId, selectedId) {
+    const sel = document.getElementById(selectId);
+    if (!sel) return;
+    const members = this.state.members || [];
+    const banned = new Set([excludeId]);
+    // Ban all descendants of excludeId to prevent cycles
+    let changed = true;
+    while (changed) {
+      changed = false;
+      members.forEach((m) => {
+        if (m.parentId && banned.has(m.parentId) && !banned.has(m.id)) {
+          banned.add(m.id);
+          changed = true;
+        }
+      });
+    }
+    const options = members
+      .filter((m) => !banned.has(m.id))
+      .map((m) => {
+        const g = generationOf(m, members);
+        const label = g < 0 ? `${m.name} (unplaced)` : `${m.name} · ${generationLabel(g)}`;
+        return `<option value="${m.id}">${escapeHtml(label)}</option>`;
+      })
+      .join('');
+    sel.innerHTML = `<option value="">— Not placed yet —</option>` + options;
+    if (selectedId && !banned.has(selectedId)) sel.value = selectedId;
+  },
+
+  savePersonLineage() {
+    const id = document.getElementById('person-id').value;
+    const m = this.state.members.find((x) => x.id === id);
+    if (!m || m.isMatriarch) return;
+    const parentId = document.getElementById('person-parent').value || null;
+    const relation = document.getElementById('person-relation').value;
+    const year = document.getElementById('person-year').value.trim();
+    m.parentId = parentId;
+    m.relation = relation;
+    m.birthYear = year ? Number(year) : null;
+    const parent = this.state.members.find((x) => x.id === parentId);
+    this.persist({
+      icon: '🌳',
+      title: `${m.name}'s place on the tree updated`,
+      desc: parent ? `Now under ${parent.name}` : 'Unplaced',
+    });
+    this.hideModal();
+    this.renderAll();
+    this.showToast('Tree updated');
+  },
+
   removeMember(id) {
-    if (this.state.members.length <= 1) {
-      this.showToast("Can't remove the last member");
+    const m = this.state.members.find((x) => x.id === id);
+    if (!m) return;
+    if (m.isMatriarch || m.id === MATRIARCH.id) {
+      this.showToast(`${MATRIARCH.name} stays at the head of the tree`);
       return;
     }
-    const m = this.state.members.find((x) => x.id === id);
-    if (!confirm(`Remove ${m?.name}?`)) return;
+    const kids = this.state.members.filter((x) => x.parentId === id);
+    if (kids.length) {
+      this.showToast('Move or remove their children on the tree first');
+      return;
+    }
+    if (!confirm(`Remove ${m.name} from the tree?`)) return;
     this.state.members = this.state.members.filter((x) => x.id !== id);
-    if (this.state.currentMemberId === id) this.state.currentMemberId = this.state.members[0].id;
-    this.persist({ icon: '👋', title: `${m.name} was removed`, desc: 'Family' });
+    if (this.state.currentMemberId === id) {
+      this.state.currentMemberId =
+        this.state.members.find((x) => !x.isMatriarch)?.id || MATRIARCH.id;
+    }
+    this.persist({ icon: '👋', title: `${m.name} was removed`, desc: 'Family tree' });
     this.renderAll();
   },
 
