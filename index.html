@@ -3,6 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="description" content="FAM — the Garmon family hub for building generational wealth together.">
+  <meta name="theme-color" content="#0c0c12">
   <title>FAM — Build Generational Wealth Together</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&family=Playfair+Display:wght@600;700;800&display=swap" rel="stylesheet">
@@ -10,18 +12,19 @@
 </head>
 <body>
   <div id="app">
-    <!-- SPLASH SCREEN -->
+    <!-- SPLASH -->
     <div id="splash-screen" class="screen active">
       <div class="splash-content">
         <div class="logo-mark">FAM</div>
         <h1 class="splash-title">Build Wealth.<br>Stay Connected.</h1>
-        <p class="splash-subtitle">The app that helps families grow together — financially and personally.</p>
+        <p class="splash-subtitle">Your family’s private hub for goals, net worth, and financial literacy — built for the people you love.</p>
         <div class="splash-stats">
-          <div class="stat"><span class="stat-num">$2.4M</span><span class="stat-label">avg. family wealth built</span></div>
-          <div class="stat"><span class="stat-num">50K+</span><span class="stat-label">families connected</span></div>
+          <div class="stat"><span class="stat-num">Together</span><span class="stat-label">shared goals & assets</span></div>
+          <div class="stat"><span class="stat-num">Private</span><span class="stat-label">data stays on device</span></div>
         </div>
         <button class="btn-primary" onclick="app.navigate('onboarding')">Get Started</button>
-        <button class="btn-ghost" onclick="app.navigate('login')">I Already Have an Account</button>
+        <button class="btn-ghost" onclick="app.login()">Open My Family</button>
+        <button class="btn-skip" onclick="app.continueAsGuest()">Quick start as Garmon Family</button>
       </div>
       <div class="splash-pattern"></div>
     </div>
@@ -32,22 +35,22 @@
         <div class="slide active" data-slide="0">
           <div class="slide-icon">👨‍👩‍👧‍👦</div>
           <h2>Connect Your Family</h2>
-          <p>Invite parents, siblings, cousins, and elders. Build your family network in one place.</p>
+          <p>Add parents, siblings, cousins, and elders. Everyone can switch profiles on a shared device.</p>
         </div>
         <div class="slide" data-slide="1">
           <div class="slide-icon">📈</div>
           <h2>Track Wealth Together</h2>
-          <p>Set family financial goals, track investments, and celebrate milestones as a unit.</p>
+          <p>Log real assets, set family goals, and watch net worth grow as you contribute.</p>
         </div>
         <div class="slide" data-slide="2">
           <div class="slide-icon">🎓</div>
           <h2>Learn & Level Up</h2>
-          <p>Access financial literacy tailored for your family. From budgeting to generational wealth.</p>
+          <p>Short lessons on compounding, budgeting, emergency funds, and estate basics.</p>
         </div>
         <div class="slide" data-slide="3">
           <div class="slide-icon">🔐</div>
-          <h2>Secure & Private</h2>
-          <p>Bank-level encryption. Your family's data stays in your family. Always.</p>
+          <h2>Private by Design</h2>
+          <p>Everything saves in this browser. Export a backup anytime to share with family or move devices.</p>
         </div>
       </div>
       <div class="onboarding-dots">
@@ -57,67 +60,42 @@
         <span class="dot"></span>
       </div>
       <button class="btn-primary" onclick="app.nextOnboarding()">Continue</button>
-      <button class="btn-skip" onclick="app.navigate('dashboard')">Skip</button>
+      <button class="btn-skip" onclick="app.navigate('signup')">Skip</button>
     </div>
 
-    <!-- LOGIN -->
+    <!-- SETUP -->
+    <div id="signup-screen" class="screen">
+      <div class="auth-card">
+        <div class="logo-mark small">FAM</div>
+        <h2>Start Your Family Hub</h2>
+        <p class="auth-subtitle">No accounts — just your family on this device</p>
+        <div class="form-group">
+          <label>Your Name</label>
+          <input type="text" placeholder="Kahlil" id="signup-name" autocomplete="name">
+        </div>
+        <div class="form-group">
+          <label>Family Name</label>
+          <input type="text" placeholder="The Garmon Family" id="signup-family" autocomplete="organization">
+        </div>
+        <button class="btn-primary full" onclick="app.signup()">Create Family Hub</button>
+        <p class="auth-footer">Already set up here? <a onclick="app.login()">Open existing</a></p>
+      </div>
+    </div>
+
+    <!-- LOGIN (local resume) -->
     <div id="login-screen" class="screen">
       <div class="auth-card">
         <div class="logo-mark small">FAM</div>
         <h2>Welcome Back</h2>
-        <p class="auth-subtitle">Sign in to your family</p>
-        <div class="form-group">
-          <label>Email or Phone</label>
-          <input type="text" placeholder="you@example.com" id="login-email">
-        </div>
-        <div class="form-group">
-          <label>Password</label>
-          <input type="password" placeholder="••••••••" id="login-password">
-        </div>
-        <button class="btn-primary full" onclick="app.login()">Sign In</button>
-        <div class="auth-divider"><span>or</span></div>
-        <button class="btn-social google">
-          <svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 01-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
-          Continue with Google
-        </button>
-        <button class="btn-social apple">
-          <svg viewBox="0 0 24 24"><path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.84-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M13 3.5c.73-.83 1.94-1.46 2.94-1.5.13 1.17-.34 2.35-1.04 3.19-.69.85-1.83 1.51-2.95 1.42-.15-1.15.41-2.35 1.05-3.11z"/></svg>
-          Continue with Apple
-        </button>
-        <p class="auth-footer">Don't have an account? <a onclick="app.navigate('signup')">Create one</a></p>
+        <p class="auth-subtitle">Open the family hub saved on this device, or import a backup.</p>
+        <button class="btn-primary full" onclick="app.login()">Open Family Hub</button>
+        <button class="btn-ghost" onclick="app.importData()">Import Backup</button>
+        <p class="auth-footer">New here? <a onclick="app.navigate('signup')">Create a hub</a></p>
       </div>
     </div>
 
-    <!-- SIGNUP -->
-    <div id="signup-screen" class="screen">
-      <div class="auth-card">
-        <div class="logo-mark small">FAM</div>
-        <h2>Join FAM</h2>
-        <p class="auth-subtitle">Start building generational wealth</p>
-        <div class="form-group">
-          <label>Full Name</label>
-          <input type="text" placeholder="Your name" id="signup-name">
-        </div>
-        <div class="form-group">
-          <label>Email</label>
-          <input type="email" placeholder="you@example.com" id="signup-email">
-        </div>
-        <div class="form-group">
-          <label>Create Password</label>
-          <input type="password" placeholder="Min 8 characters" id="signup-password">
-        </div>
-        <div class="form-group">
-          <label>Family Name</label>
-          <input type="text" placeholder="The Garmon Family" id="signup-family">
-        </div>
-        <button class="btn-primary full" onclick="app.signup()">Create Account</button>
-        <p class="auth-footer">Already have an account? <a onclick="app.navigate('login')">Sign in</a></p>
-      </div>
-    </div>
-
-    <!-- MAIN APP SHELL -->
+    <!-- MAIN APP -->
     <div id="main-app" class="screen">
-      <!-- HEADER -->
       <header class="app-header">
         <div class="header-left">
           <div class="family-avatar" onclick="app.navigate('profile')">
@@ -125,147 +103,90 @@
           </div>
           <div class="header-greeting">
             <span class="greeting-label">Good morning,</span>
-            <span class="greeting-name" id="user-greeting">Kahlil</span>
+            <span class="greeting-name" id="user-greeting">Family</span>
           </div>
         </div>
         <div class="header-right">
-          <button class="icon-btn" onclick="app.navigate('notifications')">
+          <button class="icon-btn" onclick="app.navigate('notifications')" aria-label="Notifications">
             <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
-            <span class="badge" id="notif-badge">3</span>
+            <span class="badge" id="notif-badge">0</span>
           </button>
         </div>
       </header>
 
-      <!-- CONTENT AREA -->
       <main class="app-content" id="app-content">
         <!-- DASHBOARD -->
         <div id="view-dashboard" class="view active">
           <div class="wealth-card">
             <div class="wealth-header">
               <span class="wealth-label">Family Net Worth</span>
-              <span class="wealth-trend up">+12.4%</span>
+              <span class="wealth-trend" id="wealth-trend">Getting started</span>
             </div>
-            <div class="wealth-amount" id="net-worth">$847,293</div>
+            <div class="wealth-amount" id="net-worth">$0</div>
             <div class="wealth-chart">
               <canvas id="wealthChart" width="340" height="100"></canvas>
             </div>
             <div class="wealth-actions">
-              <button class="wealth-action" onclick="app.navigate('wealth')">
-                <span>📊</span> Details
-              </button>
-              <button class="wealth-action" onclick="app.navigate('goals')">
-                <span>🎯</span> Goals
-              </button>
-              <button class="wealth-action" onclick="app.navigate('learn')">
-                <span>📚</span> Learn
-              </button>
+              <button class="wealth-action" onclick="app.navigate('wealth')"><span>📊</span> Details</button>
+              <button class="wealth-action" onclick="app.navigate('goals')"><span>🎯</span> Goals</button>
+              <button class="wealth-action" onclick="app.navigate('learn')"><span>📚</span> Learn</button>
             </div>
           </div>
 
           <div class="section-header">
             <h3>Family Activity</h3>
-            <a onclick="app.navigate('family')">See all</a>
+            <a onclick="app.navigate('notifications')">See all</a>
           </div>
-          <div class="activity-list" id="activity-list">
-            <!-- Populated by JS -->
-          </div>
+          <div class="activity-list" id="activity-list"></div>
 
           <div class="section-header">
             <h3>Upcoming Goals</h3>
             <a onclick="app.navigate('goals')">View all</a>
           </div>
-          <div class="goals-preview" id="goals-preview">
-            <!-- Populated by JS -->
-          </div>
+          <div class="goals-preview" id="goals-preview"></div>
 
-          <div class="section-header">
-            <h3>Quick Actions</h3>
-          </div>
+          <div class="section-header"><h3>Quick Actions</h3></div>
           <div class="quick-actions">
             <button class="quick-action" onclick="app.showModal('invite')">
-              <span class="quick-icon">👋</span>
-              <span>Invite Family</span>
+              <span class="quick-icon">👋</span><span>Add Family</span>
             </button>
-            <button class="quick-action" onclick="app.navigate('wealth')">
-              <span class="quick-icon">💰</span>
-              <span>Add Asset</span>
+            <button class="quick-action" onclick="app.showModal('add-asset')">
+              <span class="quick-icon">💰</span><span>Add Asset</span>
             </button>
             <button class="quick-action" onclick="app.navigate('learn')">
-              <span class="quick-icon">🧠</span>
-              <span>Daily Lesson</span>
+              <span class="quick-icon">🧠</span><span>Daily Lesson</span>
             </button>
             <button class="quick-action" onclick="app.showModal('message')">
-              <span class="quick-icon">💬</span>
-              <span>Family Chat</span>
+              <span class="quick-icon">💬</span><span>Family Chat</span>
             </button>
           </div>
         </div>
 
-        <!-- FAMILY VIEW -->
+        <!-- FAMILY -->
         <div id="view-family" class="view">
           <h2 class="view-title">Your Family</h2>
-          <div class="family-tree" id="family-tree">
-            <!-- Populated by JS -->
-          </div>
-          <button class="btn-primary full" onclick="app.showModal('invite')">+ Invite Family Member</button>
-          
-          <div class="section-header">
-            <h3>Family Members</h3>
-          </div>
-          <div class="member-list" id="member-list">
-            <!-- Populated by JS -->
-          </div>
+          <p class="view-sub" id="family-name-label">Our Family</p>
+          <div class="family-tree" id="family-tree"></div>
+          <button class="btn-primary full" onclick="app.showModal('invite')">+ Add Family Member</button>
+          <div class="section-header"><h3>Family Members</h3></div>
+          <p class="hint-text">Tap a member to act as them (activity & chat attribution).</p>
+          <div class="member-list" id="member-list"></div>
         </div>
 
-        <!-- WEALTH VIEW -->
+        <!-- WEALTH -->
         <div id="view-wealth" class="view">
           <h2 class="view-title">Wealth Hub</h2>
-          <div class="wealth-breakdown">
-            <div class="breakdown-card">
-              <div class="breakdown-icon">🏠</div>
-              <div class="breakdown-info">
-                <span class="breakdown-label">Real Estate</span>
-                <span class="breakdown-amount">$520,000</span>
-                <span class="breakdown-change up">+3.2%</span>
-              </div>
-            </div>
-            <div class="breakdown-card">
-              <div class="breakdown-icon">📈</div>
-              <div class="breakdown-info">
-                <span class="breakdown-label">Investments</span>
-                <span class="breakdown-amount">$187,500</span>
-                <span class="breakdown-change up">+8.7%</span>
-              </div>
-            </div>
-            <div class="breakdown-card">
-              <div class="breakdown-icon">💵</div>
-              <div class="breakdown-info">
-                <span class="breakdown-label">Cash & Savings</span>
-                <span class="breakdown-amount">$89,793</span>
-                <span class="breakdown-change">+0.4%</span>
-              </div>
-            </div>
-            <div class="breakdown-card">
-              <div class="breakdown-icon">🚗</div>
-              <div class="breakdown-info">
-                <span class="breakdown-label">Vehicles & Assets</span>
-                <span class="breakdown-amount">$50,000</span>
-                <span class="breakdown-change down">-2.1%</span>
-              </div>
-            </div>
-          </div>
+          <div class="wealth-breakdown" id="wealth-breakdown"></div>
 
           <div class="section-header">
-            <h3>Monthly Cashflow</h3>
+            <h3>Assets</h3>
+            <a onclick="app.showModal('add-asset')">+ Add</a>
           </div>
-          <div class="cashflow-chart">
-            <canvas id="cashflowChart" width="340" height="150"></canvas>
-          </div>
+          <div class="asset-list" id="asset-list"></div>
 
-          <div class="section-header">
-            <h3>Wealth Simulator</h3>
-          </div>
+          <div class="section-header"><h3>Wealth Simulator</h3></div>
           <div class="simulator-card">
+            <p class="sim-note">Projects today’s net worth grown at your return rate, plus new monthly contributions.</p>
             <div class="sim-inputs">
               <div class="sim-field">
                 <label>Monthly Contribution</label>
@@ -285,25 +206,23 @@
             </div>
             <div class="sim-result">
               <span class="sim-result-label">Projected Wealth</span>
-              <span class="sim-result-amount" id="sim-result">$593,075</span>
+              <span class="sim-result-amount" id="sim-result">$0</span>
             </div>
           </div>
         </div>
 
-        <!-- GOALS VIEW -->
+        <!-- GOALS -->
         <div id="view-goals" class="view">
           <h2 class="view-title">Family Goals</h2>
-          <div class="goals-list" id="goals-list">
-            <!-- Populated by JS -->
-          </div>
+          <div class="goals-list" id="goals-list"></div>
           <button class="btn-primary full" onclick="app.showModal('add-goal')">+ Create New Goal</button>
         </div>
 
-        <!-- LEARN VIEW -->
+        <!-- LEARN -->
         <div id="view-learn" class="view">
           <h2 class="view-title">Wealth Academy</h2>
-          <div class="lesson-card featured">
-            <div class="lesson-badge">Today's Lesson</div>
+          <div class="lesson-card featured" id="featured-lesson" data-id="compound">
+            <div class="lesson-badge">Next Lesson</div>
             <h3>The Power of Compound Interest</h3>
             <p>Learn how small, consistent investments grow into generational wealth over time.</p>
             <div class="lesson-meta">
@@ -313,103 +232,67 @@
             <button class="btn-primary" onclick="app.startLesson()">Start Lesson</button>
           </div>
 
-          <div class="section-header">
-            <h3>Learning Paths</h3>
-          </div>
-          <div class="paths-grid">
-            <div class="path-card" onclick="app.showToast('Coming soon!')">
-              <span class="path-icon">🏠</span>
-              <span class="path-title">Homeownership</span>
-              <span class="path-progress">3/8 lessons</span>
-            </div>
-            <div class="path-card" onclick="app.showToast('Coming soon!')">
-              <span class="path-icon">📈</span>
-              <span class="path-title">Investing 101</span>
-              <span class="path-progress">1/10 lessons</span>
-            </div>
-            <div class="path-card" onclick="app.showToast('Coming soon!')">
-              <span class="path-icon">🏦</span>
-              <span class="path-title">Trusts & Estates</span>
-              <span class="path-progress">0/6 lessons</span>
-            </div>
-            <div class="path-card" onclick="app.showToast('Coming soon!')">
-              <span class="path-icon">💼</span>
-              <span class="path-title">Business Ownership</span>
-              <span class="path-progress">0/8 lessons</span>
-            </div>
-          </div>
+          <div class="section-header"><h3>Learning Paths</h3></div>
+          <div class="paths-grid" id="paths-grid"></div>
 
-          <div class="section-header">
-            <h3>Recent Lessons</h3>
-          </div>
-          <div class="lessons-list">
-            <div class="lesson-row">
-              <span class="lesson-row-icon">✅</span>
-              <div class="lesson-row-info">
-                <span class="lesson-row-title">Budgeting as a Family</span>
-                <span class="lesson-row-date">Completed yesterday</span>
-              </div>
-            </div>
-            <div class="lesson-row">
-              <span class="lesson-row-icon">✅</span>
-              <div class="lesson-row-info">
-                <span class="lesson-row-title">Emergency Funds</span>
-                <span class="lesson-row-date">Completed 3 days ago</span>
-              </div>
-            </div>
-          </div>
+          <div class="section-header"><h3>Completed</h3></div>
+          <div class="lessons-list" id="lessons-list"></div>
         </div>
 
-        <!-- PROFILE VIEW -->
+        <!-- PROFILE -->
         <div id="view-profile" class="view">
           <div class="profile-header">
             <div class="profile-avatar">👑</div>
-            <h2 class="profile-name" id="profile-name">Kahlil</h2>
+            <h2 class="profile-name" id="profile-name">You</h2>
             <p class="profile-role">Family Admin</p>
           </div>
           <div class="profile-stats">
             <div class="pstat">
-              <span class="pstat-num">12</span>
+              <span class="pstat-num" id="pstat-lessons">0</span>
               <span class="pstat-label">Lessons</span>
             </div>
             <div class="pstat">
-              <span class="pstat-num">$47K</span>
-              <span class="pstat-label">Contributed</span>
+              <span class="pstat-num" id="pstat-contrib">$0</span>
+              <span class="pstat-label">In Goals</span>
             </div>
             <div class="pstat">
-              <span class="pstat-num">8</span>
+              <span class="pstat-num" id="pstat-family">1</span>
               <span class="pstat-label">Family</span>
             </div>
           </div>
-          <div class="profile-menu">
-            <button class="menu-item" onclick="app.showToast('Settings coming soon')">
-              <span>⚙️</span> Settings
-            </button>
-            <button class="menu-item" onclick="app.showToast('Security coming soon')">
-              <span>🔐</span> Security & Privacy
-            </button>
-            <button class="menu-item" onclick="app.showToast('Notifications coming soon')">
-              <span>🔔</span> Notifications
-            </button>
-            <button class="menu-item" onclick="app.showToast('Help center coming soon')">
-              <span>❓</span> Help & Support
-            </button>
-            <button class="menu-item danger" onclick="app.navigate('splash')">
-              <span>🚪</span> Sign Out
-            </button>
+
+          <div class="form-group profile-switch">
+            <label>Acting as</label>
+            <select id="member-switcher" onchange="app.onMemberSwitch(this)"></select>
           </div>
+
+          <div class="profile-menu">
+            <button class="menu-item" onclick="app.copyShareLink()"><span>🔗</span> Copy site link</button>
+            <button class="menu-item" onclick="app.exportData()"><span>⬇️</span> Export backup</button>
+            <button class="menu-item" onclick="app.importData()"><span>⬆️</span> Import backup</button>
+            <button class="menu-item" onclick="app.showModal('invite')"><span>👋</span> Add family member</button>
+            <button class="menu-item danger" onclick="app.signOut()"><span>🚪</span> Close hub</button>
+            <button class="menu-item danger" onclick="app.resetAll()"><span>🗑️</span> Erase this device</button>
+          </div>
+          <input type="file" id="import-file" accept="application/json,.json" hidden onchange="app.handleImport(this)">
         </div>
 
-        <!-- NOTIFICATIONS VIEW -->
+        <!-- NOTIFICATIONS -->
         <div id="view-notifications" class="view">
-          <h2 class="view-title">Notifications</h2>
-          <div class="notification-list" id="notification-list">
-            <!-- Populated by JS -->
-          </div>
+          <h2 class="view-title">Activity</h2>
+          <div class="notification-list" id="notification-list"></div>
         </div>
       </main>
 
-      <!-- BOTTOM NAV -->
+      <!-- LESSON PANEL -->
+      <div id="lesson-panel" class="lesson-panel">
+        <button class="lesson-close" onclick="app.closeLesson()">✕</button>
+        <h2 id="lesson-title">Lesson</h2>
+        <p class="lesson-meta-line" id="lesson-meta-line"></p>
+        <div class="lesson-body" id="lesson-body"></div>
+        <button class="btn-primary full" id="lesson-complete-btn" onclick="app.completeLesson()">Mark Complete</button>
+      </div>
+
       <nav class="bottom-nav" id="bottom-nav">
         <button class="nav-item active" data-view="dashboard" onclick="app.navigate('dashboard')">
           <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
@@ -436,13 +319,13 @@
 
     <!-- MODALS -->
     <div class="modal-overlay" id="modal-overlay" onclick="app.hideModal()"></div>
-    
+
     <div class="modal" id="modal-invite">
-      <h3>Invite Family</h3>
-      <p>Send an invite link to your family member</p>
+      <h3>Add Family Member</h3>
+      <p>Add someone to this hub. Share the site link so they can open it on their phone too.</p>
       <div class="form-group">
-        <label>Email or Phone</label>
-        <input type="text" placeholder="family@example.com" id="invite-input">
+        <label>Name</label>
+        <input type="text" placeholder="Mom, Dad, Sarah…" id="invite-name">
       </div>
       <div class="form-group">
         <label>Relationship</label>
@@ -456,7 +339,16 @@
           <option>Other</option>
         </select>
       </div>
-      <button class="btn-primary full" onclick="app.sendInvite()">Send Invite</button>
+      <div class="form-group">
+        <label>Role</label>
+        <select id="invite-role">
+          <option>Contributor</option>
+          <option>Learner</option>
+          <option>Viewer</option>
+          <option>Admin</option>
+        </select>
+      </div>
+      <button class="btn-primary full" onclick="app.sendInvite()">Add Member</button>
     </div>
 
     <div class="modal" id="modal-add-goal">
@@ -467,7 +359,11 @@
       </div>
       <div class="form-group">
         <label>Target Amount</label>
-        <input type="number" placeholder="5000" id="goal-amount">
+        <input type="number" placeholder="5000" id="goal-amount" min="1">
+      </div>
+      <div class="form-group">
+        <label>Already Saved</label>
+        <input type="number" placeholder="0" id="goal-current" min="0" value="0">
       </div>
       <div class="form-group">
         <label>Target Date</label>
@@ -476,31 +372,54 @@
       <button class="btn-primary full" onclick="app.createGoal()">Create Goal</button>
     </div>
 
+    <div class="modal" id="modal-contribute">
+      <h3>Contribute</h3>
+      <p id="contribute-label">Goal</p>
+      <input type="hidden" id="contribute-goal-id">
+      <div class="form-group">
+        <label>Amount</label>
+        <input type="number" placeholder="100" id="contribute-amount" min="1">
+      </div>
+      <button class="btn-primary full" onclick="app.contributeGoal()">Add Contribution</button>
+    </div>
+
+    <div class="modal" id="modal-add-asset">
+      <h3 id="asset-modal-title">Add Asset</h3>
+      <div class="form-group">
+        <label>Name</label>
+        <input type="text" placeholder="e.g. Primary Home, 401(k)" id="asset-name">
+      </div>
+      <div class="form-group">
+        <label>Value ($)</label>
+        <input type="number" placeholder="50000" id="asset-value" min="0">
+      </div>
+      <div class="form-group">
+        <label>Type</label>
+        <select id="asset-type">
+          <option value="real_estate">Real Estate</option>
+          <option value="investments">Investments</option>
+          <option value="cash">Cash & Savings</option>
+          <option value="vehicles">Vehicles & Assets</option>
+          <option value="business">Business</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Owner (optional)</label>
+        <input type="text" placeholder="Whose name is it in?" id="asset-owner">
+      </div>
+      <button class="btn-primary full" onclick="app.saveAsset()">Save Asset</button>
+    </div>
+
     <div class="modal" id="modal-message">
       <h3>Family Chat</h3>
-      <div class="chat-messages" id="chat-messages">
-        <div class="chat-msg">
-          <span class="chat-avatar">👩</span>
-          <div class="chat-bubble">
-            <span class="chat-name">Mom</span>
-            <p>Great job on the savings goal everyone! 🎉</p>
-            <span class="chat-time">10:30 AM</span>
-          </div>
-        </div>
-        <div class="chat-msg me">
-          <div class="chat-bubble">
-            <p>Thanks! We're almost at our target 💪</p>
-            <span class="chat-time">10:32 AM</span>
-          </div>
-        </div>
-      </div>
+      <div class="chat-messages" id="chat-messages"></div>
       <div class="chat-input">
         <input type="text" placeholder="Type a message..." id="chat-input-field" onkeypress="app.handleChatKey(event)">
         <button onclick="app.sendMessage()">➤</button>
       </div>
     </div>
 
-    <!-- TOAST -->
     <div class="toast" id="toast"></div>
   </div>
 

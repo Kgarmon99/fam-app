@@ -680,6 +680,84 @@ html, body {
 .chat-input button:active { transform:scale(0.92); }
 
 /* =============================================
+   EMPTY STATES / ASSETS / LESSONS
+   ============================================= */
+.empty-state {
+  background:var(--bg-card); border-radius:var(--radius-md);
+  padding:22px 18px; text-align:center;
+  border:1px dashed rgba(255,255,255,0.1);
+}
+.empty-state.compact { padding:14px; }
+.empty-state p, .empty-hint, .hint-text, .view-sub, .sim-note {
+  font-size:13px; color:var(--text-secondary); line-height:1.5;
+}
+.empty-hint { text-align:center; margin-top:12px; }
+.hint-text { margin:-4px 0 8px; }
+.view-sub { margin-top:-8px; margin-bottom:8px; color:var(--accent); font-weight:600; }
+.sim-note { margin-bottom:14px; }
+
+.member-item.active {
+  border:1px solid rgba(212,168,83,0.35);
+  background:rgba(212,168,83,0.08);
+}
+.icon-tiny {
+  background:transparent; border:none; color:var(--text-muted);
+  cursor:pointer; font-size:14px; padding:8px;
+}
+.icon-tiny:hover { color:var(--danger); }
+
+.asset-list { display:flex; flex-direction:column; gap:10px; }
+.asset-row {
+  display:flex; align-items:center; gap:12px;
+  background:var(--bg-card); padding:14px;
+  border-radius:var(--radius-md);
+  border:1px solid rgba(255,255,255,0.04);
+}
+.asset-row-icon {
+  width:42px; height:42px; border-radius:12px;
+  background:var(--accent-dim); display:flex;
+  align-items:center; justify-content:center; font-size:20px; flex-shrink:0;
+}
+.asset-row-info { flex:1; min-width:0; display:flex; flex-direction:column; gap:2px; }
+.asset-row-title { font-size:14px; font-weight:600; }
+.asset-row-meta { font-size:12px; color:var(--text-muted); }
+.asset-row-right { text-align:right; }
+.asset-row-value { display:block; font-weight:700; font-size:14px; margin-bottom:4px; }
+.row-actions { display:flex; gap:6px; justify-content:flex-end; }
+.row-actions button {
+  background:transparent; border:none; color:var(--accent);
+  font-size:11px; font-weight:600; cursor:pointer; padding:2px 4px;
+}
+.row-actions button.danger { color:var(--danger); }
+
+.goal-actions {
+  display:flex; gap:8px; margin:-8px 0 14px;
+}
+.btn-ghost.slim {
+  padding:10px 14px; font-size:13px; margin-top:0; max-width:none; flex:1;
+}
+.btn-ghost.slim.danger-text { color:var(--danger); border-color:rgba(248,113,113,0.2); }
+
+.profile-switch { margin:8px 0 18px; }
+
+.lesson-panel {
+  position:absolute; inset:0; z-index:50;
+  background:var(--bg); padding:24px 20px 100px;
+  overflow-y:auto; display:none; flex-direction:column; gap:12px;
+}
+.lesson-panel.open { display:flex; animation:fadeUp 0.35s var(--ease); }
+.lesson-close {
+  align-self:flex-end; width:36px; height:36px; border-radius:50%;
+  border:none; background:var(--bg-card); color:var(--text);
+  cursor:pointer; font-size:16px;
+}
+.lesson-meta-line { font-size:13px; color:var(--text-muted); }
+.lesson-body { display:flex; flex-direction:column; gap:14px; margin:8px 0 20px; }
+.lesson-body p { font-size:15px; line-height:1.65; color:var(--text-secondary); }
+
+.wealth-trend:not(.up):not(.down) { color:var(--text-muted); font-weight:600; }
+
+/* =============================================
    TOAST
    ============================================= */
 .toast {
@@ -693,6 +771,7 @@ html, body {
   border:1px solid rgba(255,255,255,0.08);
   box-shadow:var(--shadow);
   white-space:nowrap;
+  max-width:90vw; overflow:hidden; text-overflow:ellipsis;
 }
 .toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
 
@@ -728,9 +807,10 @@ html, body {
     border-left:1px solid rgba(255,255,255,0.06);
     border-right:1px solid rgba(255,255,255,0.06);
   }
-  .bottom-nav, .modal-overlay, .modal, .toast {
+  .bottom-nav, .modal-overlay, .modal, .toast, .lesson-panel {
     max-width:430px; left:50%; transform:translateX(-50%);
   }
+  .lesson-panel { right:auto; width:100%; }
   .modal.show { transform:translateX(-50%) translateY(0); }
   .toast.show { transform:translateX(-50%) translateY(0); }
 }
