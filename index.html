@@ -51,9 +51,9 @@
           <p>Short lessons on compounding, emergency funds, budgeting, and leaving things clearer than we found them.</p>
         </div>
         <div class="slide" data-slide="3">
-          <div class="slide-mark">∅</div>
-          <h2>Private on purpose</h2>
-          <p>Saved on this device. Export a backup anytime to move phones or share the family record.</p>
+          <div class="slide-mark">▣</div>
+          <h2>Faces of the line</h2>
+          <p>Build a family album — tag who’s in each photo, set portraits on the tree, keep moments close.</p>
         </div>
       </div>
       <div class="onboarding-dots">
@@ -131,11 +131,14 @@
 
           <div class="action-rail">
             <button class="action-chip" onclick="app.navigate('family')">Open tree</button>
+            <button class="action-chip" onclick="app.navigate('photos')">Photos</button>
+            <button class="action-chip" onclick="app.triggerPhotoPick()">Add photo</button>
             <button class="action-chip" onclick="app.showModal('add-asset')">Add asset</button>
             <button class="action-chip" onclick="app.showModal('add-goal')">New goal</button>
             <button class="action-chip" onclick="app.showModal('message')">Family chat</button>
-            <button class="action-chip" onclick="app.navigate('learn')">Lesson</button>
           </div>
+
+          <div id="home-photo-strip" class="home-photo-strip"></div>
 
           <div class="section-header">
             <h3>Activity</h3>
@@ -159,6 +162,18 @@
           <div class="section-header"><h3>Everyone</h3></div>
           <p class="hint-text">Tap a person to place them under a parent or act as them.</p>
           <div class="member-list" id="member-list"></div>
+        </div>
+
+        <div id="view-photos" class="view">
+          <h2 class="view-title">Photos</h2>
+          <p class="view-sub">Family album</p>
+          <p class="hint-text" id="photo-count">No photos yet</p>
+          <div class="photo-toolbar">
+            <button class="btn-primary" onclick="app.triggerPhotoPick()">Add photos</button>
+            <button class="btn-ghost slim" onclick="document.getElementById('photo-file-input').click()">From library</button>
+          </div>
+          <div class="photo-grid" id="photo-grid"></div>
+          <p class="hint-text photo-privacy">Photos are compressed and saved privately on this device (not in the cloud yet).</p>
         </div>
 
         <div id="view-wealth" class="view">
@@ -252,6 +267,8 @@
             <button class="menu-item" onclick="app.importData()"><span class="menu-key">IN</span> Import backup</button>
             <button class="menu-item" onclick="app.showModal('invite')"><span class="menu-key">ADD</span> Add descendant</button>
             <button class="menu-item" onclick="app.navigate('family')"><span class="menu-key">TREE</span> View genealogy</button>
+            <button class="menu-item" onclick="app.navigate('photos')"><span class="menu-key">PIC</span> Family photos</button>
+            <button class="menu-item" onclick="app.navigate('wealth')"><span class="menu-key">$</span> Wealth hub</button>
             <button class="menu-item" onclick="app.navigate('learn')"><span class="menu-key">LEARN</span> Wealth academy</button>
             <button class="menu-item danger" onclick="app.signOut()"><span class="menu-key">EXIT</span> Close hub</button>
             <button class="menu-item danger" onclick="app.resetAll()"><span class="menu-key">ERASE</span> Erase this device</button>
@@ -278,9 +295,9 @@
           <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
           <span>Home</span>
         </button>
-        <button class="nav-item" data-view="wealth" onclick="app.navigate('wealth')">
-          <svg viewBox="0 0 24 24"><path d="M11.8 10.9c-2.27-.59-3-1.2-3-2.15 0-1.09 1.01-1.85 2.7-1.85 1.78 0 2.44.85 2.5 2.1h2.21c-.07-1.72-1.12-3.3-3.21-3.81V3h-3v2.16c-1.94.42-3.5 1.68-3.5 3.61 0 2.31 1.91 3.46 4.7 4.13 2.5.6 3 1.48 3 2.41 0 .69-.49 1.79-2.7 1.79-2.06 0-2.87-.92-2.98-2.1h-2.2c.12 2.19 1.76 3.42 3.68 3.83V21h3v-2.15c1.95-.37 3.5-1.5 3.5-3.55 0-2.84-2.43-3.81-4.7-4.4z"/></svg>
-          <span>Wealth</span>
+        <button class="nav-item" data-view="photos" onclick="app.navigate('photos')">
+          <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
+          <span>Photos</span>
         </button>
         <button class="nav-item nav-center" data-view="family" onclick="app.navigate('family')">
           <span class="nav-center-orb" aria-hidden="true">
@@ -297,6 +314,21 @@
           <span>You</span>
         </button>
       </nav>
+
+      <input type="file" id="photo-file-input" accept="image/*" multiple hidden onchange="app.onPhotoFilesSelected(this)">
+    </div>
+
+    <div id="photo-lightbox" class="photo-lightbox" onclick="if(event.target===this)app.closeLightbox()">
+      <button class="lightbox-close" onclick="app.closeLightbox()" aria-label="Close">✕</button>
+      <div class="lightbox-image" id="lightbox-image"></div>
+      <div class="lightbox-meta">
+        <strong id="lightbox-caption">Family moment</strong>
+        <p id="lightbox-tags">Untagged</p>
+        <div class="lightbox-actions">
+          <button class="btn-ghost slim" onclick="app.setLightboxAsPortrait()">Use as portrait</button>
+          <button class="btn-ghost slim danger-text" onclick="app.deleteLightboxPhoto()">Delete</button>
+        </div>
+      </div>
     </div>
 
     <div class="modal-overlay" id="modal-overlay" onclick="app.hideModal()"></div>
@@ -372,6 +404,24 @@
         <button class="btn-primary full" id="person-save" onclick="app.savePersonLineage()">Save on tree</button>
         <button class="btn-ghost full" id="person-act" style="margin-top:10px">Close</button>
       </div>
+    </div>
+
+    <div class="modal" id="modal-add-photo">
+      <h3>Add to album</h3>
+      <div class="photo-preview" id="photo-preview"></div>
+      <div class="form-group">
+        <label>Caption</label>
+        <input type="text" placeholder="Reunion 2024, Sunday dinner…" id="photo-caption">
+      </div>
+      <div class="form-group">
+        <label>Who’s in this? (hold Cmd/Ctrl to select several)</label>
+        <select id="photo-tags" multiple size="5"></select>
+      </div>
+      <label class="check-row">
+        <input type="checkbox" id="photo-as-portrait">
+        <span>Use as tree portrait for the first tagged person</span>
+      </label>
+      <button class="btn-primary full" onclick="app.savePhotoFromModal()">Save photo</button>
     </div>
 
     <div class="modal" id="modal-add-goal">

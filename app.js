@@ -47,14 +47,110 @@ function initials(name) {
   return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
 }
 
+const portraitUrls = {}; // memberId -> object URL
+const photoUrls = {}; // photoId -> object URL
+
 function avatarMarkup(member, extra = '') {
-  const cls = `avatar${member?.isMatriarch ? ' avatar-matriarch' : ''}${extra ? ' ' + extra : ''}`;
+  const url = member?.id && portraitUrls[member.id];
+  const cls = `avatar${member?.isMatriarch ? ' avatar-matriarch' : ''}${url ? ' has-photo' : ''}${extra ? ' ' + extra : ''}`;
+  if (url) {
+    return `<span class="${cls}" style="background-image:url('${url}')" role="img" aria-label="${escapeHtml(member.name)}"></span>`;
+  }
   return `<span class="${cls}">${escapeHtml(initials(member?.name || member?.avatar || '?'))}</span>`;
 }
 
 function activityMark(icon) {
   const raw = String(icon || '•').replace(/[^\w]/g, '').slice(0, 3).toUpperCase();
   return raw || 'FAM';
+}
+
+const PhotoDB = {
+  db: null,
+  name: 'fam-walker-photos',
+
+  open() {
+    if (this.db) return Promise.resolve(this.db);
+    return new Promise((resolve, reject) => {
+      const req = indexedDB.open(this.name, 1);
+      req.onupgradeneeded = () => {
+        const db = req.result;
+        if (!db.objectStoreNames.contains('photos')) db.createObjectStore('photos');
+      };
+      req.onsuccess = () => {
+        this.db = req.result;
+        resolve(this.db);
+      };
+      req.onerror = () => reject(req.error);
+    });
+  },
+
+  async put(id, blob) {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('photos', 'readwrite');
+      tx.objectStore('photos').put(blob, id);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  },
+
+  async get(id) {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('photos', 'readonly');
+      const req = tx.objectStore('photos').get(id);
+      req.onsuccess = () => resolve(req.result || null);
+      req.onerror = () => reject(req.error);
+    });
+  },
+
+  async delete(id) {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('photos', 'readwrite');
+      tx.objectStore('photos').delete(id);
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  },
+
+  async clear() {
+    const db = await this.open();
+    return new Promise((resolve, reject) => {
+      const tx = db.transaction('photos', 'readwrite');
+      tx.objectStore('photos').clear();
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+    });
+  },
+};
+
+function compressImage(file, maxEdge = 1600, quality = 0.82) {
+  return new Promise((resolve, reject) => {
+    const url = URL.createObjectURL(file);
+    const img = new Image();
+    img.onload = () => {
+      const scale = Math.min(1, maxEdge / Math.max(img.width, img.height));
+      const w = Math.round(img.width * scale);
+      const h = Math.round(img.height * scale);
+      const canvas = document.createElement('canvas');
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.drawImage(img, 0, 0, w, h);
+      URL.revokeObjectURL(url);
+      canvas.toBlob(
+        (blob) => (blob ? resolve(blob) : reject(new Error('compress failed'))),
+        'image/jpeg',
+        quality
+      );
+    };
+    img.onerror = () => {
+      URL.revokeObjectURL(url);
+      reject(new Error('image load failed'));
+    };
+    img.src = url;
+  });
 }
 
 const LESSONS = [
@@ -174,6 +270,7 @@ const Store = {
     }
     state.assets = state.assets || [];
     state.goals = state.goals || [];
+    state.photos = state.photos || [];
     state.activity = state.activity || [];
     state.chat = state.chat || [];
     state.completedLessons = state.completedLessons || [];
@@ -200,6 +297,7 @@ const Store = {
       members: [cora, you],
       assets: [],
       goals: [],
+      photos: [],
       activity: [
         {
           id: uid(),
@@ -274,15 +372,51 @@ const app = {
   currentOnboardingSlide: 0,
   editingAssetId: null,
   activeLessonId: null,
+  lightboxPhotoId: null,
+  pendingPhotoFiles: [],
 
-  init() {
+  async init() {
+    try {
+      await PhotoDB.open();
+    } catch (e) {
+      console.warn('PhotoDB unavailable', e);
+    }
     this.state = Store.load();
     if (this.state) {
+      await this.hydratePhotoUrls();
       this.navigate('dashboard');
-      this.renderAll();
     } else {
       this.navigate('splash');
     }
+  },
+
+  async hydratePhotoUrls() {
+    Object.keys(photoUrls).forEach((id) => {
+      URL.revokeObjectURL(photoUrls[id]);
+      delete photoUrls[id];
+    });
+    Object.keys(portraitUrls).forEach((id) => {
+      URL.revokeObjectURL(portraitUrls[id]);
+      delete portraitUrls[id];
+    });
+    const photos = this.state?.photos || [];
+    for (const p of photos) {
+      try {
+        const blob = await PhotoDB.get(p.id);
+        if (!blob) continue;
+        const url = URL.createObjectURL(blob);
+        photoUrls[p.id] = url;
+        if (p.portraitFor) portraitUrls[p.portraitFor] = url;
+      } catch {
+        /* skip broken */
+      }
+    }
+    // Prefer explicit portraitFor; else first tagged photo per member
+    (this.state?.members || []).forEach((m) => {
+      if (portraitUrls[m.id]) return;
+      const hit = photos.find((p) => (p.memberIds || []).includes(m.id) && photoUrls[p.id]);
+      if (hit) portraitUrls[m.id] = photoUrls[hit.id];
+    });
   },
 
   persist(activity) {
@@ -326,7 +460,7 @@ const app = {
     const target = document.getElementById(screen + '-screen') || document.getElementById('main-app');
     if (target) target.classList.add('active');
 
-    if (['dashboard', 'family', 'wealth', 'goals', 'learn', 'profile', 'notifications', 'lesson'].includes(screen)) {
+    if (['dashboard', 'family', 'wealth', 'goals', 'learn', 'profile', 'notifications', 'lesson', 'photos'].includes(screen)) {
       document.getElementById('main-app').classList.add('active');
       if (screen === 'lesson') {
         this.showView('learn');
@@ -401,9 +535,18 @@ const app = {
     this.navigate('splash');
   },
 
-  resetAll() {
-    if (!confirm('Erase all family data on this device? This cannot be undone.')) return;
+  async resetAll() {
+    if (!confirm('Erase all family data and photos on this device? This cannot be undone.')) return;
     Store.clear();
+    try {
+      await PhotoDB.clear();
+    } catch {
+      /* ignore */
+    }
+    Object.keys(photoUrls).forEach((id) => URL.revokeObjectURL(photoUrls[id]));
+    Object.keys(portraitUrls).forEach((id) => URL.revokeObjectURL(portraitUrls[id]));
+    Object.keys(photoUrls).forEach((id) => delete photoUrls[id]);
+    Object.keys(portraitUrls).forEach((id) => delete portraitUrls[id]);
     this.state = null;
     this.showToast('Family data cleared');
     this.navigate('splash');
@@ -422,6 +565,8 @@ const app = {
     this.renderProfile();
     this.renderNotifications();
     this.renderChat();
+    this.renderPhotos();
+    this.renderPhotoStrip();
   },
 
   renderHeader() {
@@ -432,8 +577,15 @@ const app = {
     if (label) label.textContent = greeting() + ',';
     const avatar = document.getElementById('header-avatar');
     if (avatar) {
-      avatar.textContent = initials(me?.name || 'FW');
-      avatar.className = 'avatar' + (me?.isMatriarch ? ' avatar-matriarch' : '');
+      const url = me?.id && portraitUrls[me.id];
+      avatar.className = 'avatar' + (me?.isMatriarch ? ' avatar-matriarch' : '') + (url ? ' has-photo' : '');
+      if (url) {
+        avatar.textContent = '';
+        avatar.style.backgroundImage = `url('${url}')`;
+      } else {
+        avatar.textContent = initials(me?.name || 'FW');
+        avatar.style.backgroundImage = '';
+      }
     }
     const badge = document.getElementById('notif-badge');
     if (badge) {
@@ -753,8 +905,15 @@ const app = {
     if (name) name.textContent = me?.name || '';
     if (role) role.textContent = (me?.role || '') + ' · ' + (this.state.familyName || '');
     if (av) {
-      av.textContent = initials(me?.name || 'FW');
-      av.className = 'avatar lg' + (me?.isMatriarch ? ' avatar-matriarch' : '');
+      const url = me?.id && portraitUrls[me.id];
+      av.className = 'avatar lg' + (me?.isMatriarch ? ' avatar-matriarch' : '') + (url ? ' has-photo' : '');
+      if (url) {
+        av.textContent = '';
+        av.style.backgroundImage = `url('${url}')`;
+      } else {
+        av.textContent = initials(me?.name || 'FW');
+        av.style.backgroundImage = '';
+      }
     }
 
     const lessons = document.getElementById('pstat-lessons');
@@ -810,7 +969,7 @@ const app = {
             const mine = m.memberId === me?.id;
             return `
         <div class="chat-msg ${mine ? 'me' : ''}">
-          ${mine ? '' : avatarMarkup({ name: m.name })}
+          ${mine ? '' : avatarMarkup({ name: m.name, id: m.memberId })}
           <div class="chat-bubble">
             ${mine ? '' : `<span class="chat-name">${escapeHtml(m.name)}</span>`}
             <p>${escapeHtml(m.text)}</p>
@@ -821,6 +980,231 @@ const app = {
           .join('')
       : `<div class="empty-state compact"><p>Start the family conversation.</p></div>`;
     container.scrollTop = container.scrollHeight;
+  },
+
+  renderPhotoStrip() {
+    const strip = document.getElementById('home-photo-strip');
+    if (!strip) return;
+    const photos = (this.state.photos || []).slice(0, 8);
+    if (!photos.length) {
+      strip.innerHTML = `
+        <button type="button" class="photo-empty-cta" onclick="app.navigate('photos')">
+          <span class="photo-empty-title">Start the family album</span>
+          <span class="photo-empty-sub">Add reunions, portraits, and everyday moments from Cora Mae’s line.</span>
+        </button>`;
+      return;
+    }
+    strip.innerHTML = `
+      <div class="photo-strip-head">
+        <h3>Family album</h3>
+        <a onclick="app.navigate('photos')">All photos</a>
+      </div>
+      <div class="photo-strip-row">
+        ${photos
+          .map((p) => {
+            const url = photoUrls[p.id];
+            if (!url) return '';
+            return `<button type="button" class="photo-thumb" style="background-image:url('${url}')" onclick="app.openLightbox('${p.id}')" aria-label="${escapeHtml(p.caption || 'Family photo')}"></button>`;
+          })
+          .join('')}
+        <button type="button" class="photo-thumb add" onclick="app.triggerPhotoPick()" aria-label="Add photo">+</button>
+      </div>`;
+  },
+
+  renderPhotos() {
+    const grid = document.getElementById('photo-grid');
+    const count = document.getElementById('photo-count');
+    if (count) {
+      const n = (this.state.photos || []).length;
+      count.textContent = n ? n + ' photo' + (n === 1 ? '' : 's') + ' in the family album' : 'No photos yet — add the first one';
+    }
+    if (!grid) return;
+    const photos = this.state.photos || [];
+    if (!photos.length) {
+      grid.innerHTML = `
+        <div class="photo-hero-empty">
+          <h3>Keep their faces close</h3>
+          <p>Save reunions, kitchen-table moments, and portraits of Cora Mae Walker’s descendants. Photos stay on this device.</p>
+          <button class="btn-primary" onclick="app.triggerPhotoPick()">Add first photo</button>
+        </div>`;
+      return;
+    }
+    grid.innerHTML = photos
+      .map((p) => {
+        const url = photoUrls[p.id];
+        if (!url) return '';
+        const people = (p.memberIds || [])
+          .map((id) => this.state.members.find((m) => m.id === id)?.name)
+          .filter(Boolean)
+          .slice(0, 3)
+          .join(', ');
+        return `
+        <button type="button" class="photo-card" onclick="app.openLightbox('${p.id}')">
+          <span class="photo-card-img" style="background-image:url('${url}')"></span>
+          <span class="photo-card-meta">
+            <strong>${escapeHtml(p.caption || 'Untitled moment')}</strong>
+            <em>${people || 'Family'} · ${timeAgo(p.createdAt)}</em>
+          </span>
+        </button>`;
+      })
+      .join('');
+  },
+
+  triggerPhotoPick() {
+    document.getElementById('photo-file-input')?.click();
+  },
+
+  async onPhotoFilesSelected(input) {
+    const files = Array.from(input.files || []).filter((f) => f.type.startsWith('image/'));
+    input.value = '';
+    if (!files.length) return;
+    if (files.length === 1) {
+      this.pendingPhotoFiles = files;
+      this.showModal('add-photo');
+      const preview = document.getElementById('photo-preview');
+      if (preview) {
+        const url = URL.createObjectURL(files[0]);
+        preview.style.backgroundImage = `url('${url}')`;
+        preview.dataset.previewUrl = url;
+      }
+      this.fillPhotoTagSelect();
+      document.getElementById('photo-caption').value = '';
+      document.getElementById('photo-as-portrait').checked = false;
+      return;
+    }
+    // Multi-upload: save quickly with default captions
+    this.showToast('Saving ' + files.length + ' photos…');
+    for (const file of files) {
+      await this.savePhotoBlob(file, '', [], false);
+    }
+    await this.hydratePhotoUrls();
+    this.persist({ icon: 'PIC', title: `${files.length} photos added to the album`, desc: 'Family Photos' });
+    this.renderAll();
+    this.showToast('Photos saved');
+  },
+
+  fillPhotoTagSelect() {
+    const sel = document.getElementById('photo-tags');
+    if (!sel) return;
+    sel.innerHTML = (this.state.members || [])
+      .map((m) => `<option value="${m.id}">${escapeHtml(m.name)}</option>`)
+      .join('');
+  },
+
+  async savePhotoFromModal() {
+    const file = this.pendingPhotoFiles?.[0];
+    if (!file) {
+      this.showToast('Choose a photo first');
+      return;
+    }
+    const caption = document.getElementById('photo-caption').value.trim();
+    const tagSel = document.getElementById('photo-tags');
+    const memberIds = Array.from(tagSel?.selectedOptions || []).map((o) => o.value);
+    const asPortrait = document.getElementById('photo-as-portrait').checked;
+    const portraitFor = asPortrait && memberIds[0] ? memberIds[0] : null;
+    await this.savePhotoBlob(file, caption, memberIds, portraitFor);
+    const preview = document.getElementById('photo-preview');
+    if (preview?.dataset.previewUrl) {
+      URL.revokeObjectURL(preview.dataset.previewUrl);
+      delete preview.dataset.previewUrl;
+    }
+    this.pendingPhotoFiles = [];
+    this.hideModal();
+    await this.hydratePhotoUrls();
+    this.persist({
+      icon: 'PIC',
+      title: `New photo${caption ? ': ' + caption : ''}`,
+      desc: 'Family Photos',
+    });
+    this.renderAll();
+    this.navigate('photos');
+    this.showToast('Photo saved to the album');
+  },
+
+  async savePhotoBlob(file, caption, memberIds, portraitFor) {
+    const id = uid();
+    const blob = await compressImage(file);
+    await PhotoDB.put(id, blob);
+    if (portraitFor) {
+      (this.state.photos || []).forEach((p) => {
+        if (p.portraitFor === portraitFor) p.portraitFor = null;
+      });
+    }
+    this.state.photos = this.state.photos || [];
+    this.state.photos.unshift({
+      id,
+      caption: caption || '',
+      memberIds: memberIds || [],
+      portraitFor: portraitFor || null,
+      createdAt: Date.now(),
+    });
+    Store.save(this.state);
+  },
+
+  openLightbox(id) {
+    const photo = (this.state.photos || []).find((p) => p.id === id);
+    const url = photoUrls[id];
+    if (!photo || !url) return;
+    this.lightboxPhotoId = id;
+    const lb = document.getElementById('photo-lightbox');
+    const img = document.getElementById('lightbox-image');
+    const cap = document.getElementById('lightbox-caption');
+    const tags = document.getElementById('lightbox-tags');
+    if (img) img.style.backgroundImage = `url('${url}')`;
+    if (cap) cap.textContent = photo.caption || 'Family moment';
+    if (tags) {
+      const names = (photo.memberIds || [])
+        .map((mid) => this.state.members.find((m) => m.id === mid)?.name)
+        .filter(Boolean);
+      tags.textContent = names.length ? names.join(' · ') : 'Untagged';
+    }
+    lb?.classList.add('open');
+  },
+
+  closeLightbox() {
+    document.getElementById('photo-lightbox')?.classList.remove('open');
+    this.lightboxPhotoId = null;
+  },
+
+  async setLightboxAsPortrait() {
+    const id = this.lightboxPhotoId;
+    const photo = (this.state.photos || []).find((p) => p.id === id);
+    if (!photo) return;
+    const memberId = photo.memberIds?.[0] || this.state.currentMemberId;
+    if (!memberId) {
+      this.showToast('Tag someone in this photo first');
+      return;
+    }
+    (this.state.photos || []).forEach((p) => {
+      if (p.portraitFor === memberId) p.portraitFor = null;
+    });
+    photo.portraitFor = memberId;
+    if (!(photo.memberIds || []).includes(memberId)) {
+      photo.memberIds = [...(photo.memberIds || []), memberId];
+    }
+    this.persist({ icon: 'PIC', title: 'Portrait updated on the tree', desc: 'Family Photos' });
+    await this.hydratePhotoUrls();
+    this.renderAll();
+    this.showToast('Portrait set');
+  },
+
+  async deleteLightboxPhoto() {
+    const id = this.lightboxPhotoId;
+    if (!id || !confirm('Remove this photo from the family album?')) return;
+    this.state.photos = (this.state.photos || []).filter((p) => p.id !== id);
+    try {
+      await PhotoDB.delete(id);
+    } catch {
+      /* ignore */
+    }
+    if (photoUrls[id]) {
+      URL.revokeObjectURL(photoUrls[id]);
+      delete photoUrls[id];
+    }
+    this.persist({ icon: 'DEL', title: 'Photo removed from album', desc: 'Family Photos' });
+    await this.hydratePhotoUrls();
+    this.closeLightbox();
+    this.renderAll();
   },
 
   /* ---------- ACTIONS ---------- */
@@ -869,6 +1253,9 @@ const app = {
     }
     if (type === 'contribute') {
       document.getElementById('contribute-amount').value = '';
+    }
+    if (type === 'add-photo') {
+      this.fillPhotoTagSelect();
     }
     const overlay = document.getElementById('modal-overlay');
     const modal = document.getElementById('modal-' + type);
