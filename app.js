@@ -5,21 +5,23 @@ const MATRIARCH = {
   id: 'cora-mae-walker',
   name: 'Cora Mae Walker',
   role: 'Matriarch',
-  avatar: '🌹',
+  avatar: 'CM',
   relation: 'Matriarch',
   parentId: null,
   isMatriarch: true,
 };
 
+const CHART = { stroke: '#2f4f3e', fillTop: 'rgba(47,79,62,0.22)', fillBottom: 'rgba(47,79,62,0)' };
+
 const FAMILY_DEFAULT = 'Descendants of Cora Mae Walker';
 
 const ASSET_TYPES = [
-  { id: 'real_estate', label: 'Real Estate', icon: '🏠' },
-  { id: 'investments', label: 'Investments', icon: '📈' },
-  { id: 'cash', label: 'Cash & Savings', icon: '💵' },
-  { id: 'vehicles', label: 'Vehicles & Assets', icon: '🚗' },
-  { id: 'business', label: 'Business', icon: '💼' },
-  { id: 'other', label: 'Other', icon: '📦' },
+  { id: 'real_estate', label: 'Real Estate', icon: 'RE' },
+  { id: 'investments', label: 'Investments', icon: 'INV' },
+  { id: 'cash', label: 'Cash & Savings', icon: 'CASH' },
+  { id: 'vehicles', label: 'Vehicles & Assets', icon: 'VEH' },
+  { id: 'business', label: 'Business', icon: 'BIZ' },
+  { id: 'other', label: 'Other', icon: 'OTH' },
 ];
 
 const ROLES = ['Admin', 'Contributor', 'Learner', 'Viewer'];
@@ -35,7 +37,25 @@ const GEN_LABELS = [
   '5th Great-grandchildren',
 ];
 
-const AVATARS = ['👨', '👩', '👧', '👦', '🧓', '🧔', '👩‍🦱', '👨‍🦳', '🧑', '👶', '👵', '👴'];
+function initials(name) {
+  const parts = String(name || '')
+    .trim()
+    .split(/\s+/)
+    .filter(Boolean);
+  if (!parts.length) return '?';
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+}
+
+function avatarMarkup(member, extra = '') {
+  const cls = `avatar${member?.isMatriarch ? ' avatar-matriarch' : ''}${extra ? ' ' + extra : ''}`;
+  return `<span class="${cls}">${escapeHtml(initials(member?.name || member?.avatar || '?'))}</span>`;
+}
+
+function activityMark(icon) {
+  const raw = String(icon || '•').replace(/[^\w]/g, '').slice(0, 3).toUpperCase();
+  return raw || 'FAM';
+}
 
 const LESSONS = [
   {
@@ -168,7 +188,7 @@ const Store = {
       id: uid(),
       name: name || 'You',
       role: 'Admin',
-      avatar: '👑',
+      avatar: initials(name || 'You'),
       relation: 'Descendant',
       parentId: attachToMatriarch ? MATRIARCH.id : null,
       createdAt: now,
@@ -183,14 +203,14 @@ const Store = {
       activity: [
         {
           id: uid(),
-          icon: '🌹',
+          icon: 'CM',
           title: `In honor of ${MATRIARCH.name}`,
           desc: 'Matriarch of this family line',
           time: now,
         },
         {
           id: uid(),
-          icon: '✨',
+          icon: 'NEW',
           title: `${you.name} opened the descendant hub`,
           desc: familyName || FAMILY_DEFAULT,
           time: now,
@@ -410,8 +430,11 @@ const app = {
     const label = document.querySelector('.greeting-label');
     if (greet) greet.textContent = me?.name || 'Family';
     if (label) label.textContent = greeting() + ',';
-    const avatar = document.querySelector('.family-avatar span');
-    if (avatar) avatar.textContent = me?.avatar || '👑';
+    const avatar = document.getElementById('header-avatar');
+    if (avatar) {
+      avatar.textContent = initials(me?.name || 'FW');
+      avatar.className = 'avatar' + (me?.isMatriarch ? ' avatar-matriarch' : '');
+    }
     const badge = document.getElementById('notif-badge');
     if (badge) {
       const n = (this.state.activity || []).filter((a) => Date.now() - a.time < 86400000 * 2).length;
@@ -424,7 +447,7 @@ const app = {
     const honor = document.getElementById('matriarch-banner');
     if (honor) {
       const n = (this.state.members || []).filter((m) => !m.isMatriarch).length;
-      honor.innerHTML = `<span class="honor-rose">🌹</span><div><strong>In honor of ${escapeHtml(MATRIARCH.name)}</strong><em>${n} descendant${n === 1 ? '' : 's'} building generational wealth</em></div>`;
+      honor.innerHTML = `${avatarMarkup({ name: MATRIARCH.name, isMatriarch: true })}<div><strong>In honor of ${escapeHtml(MATRIARCH.name)}</strong><em>${n} descendant${n === 1 ? '' : 's'} building generational wealth</em></div>`;
     }
 
     const nw = this.netWorth();
@@ -453,7 +476,7 @@ const app = {
             .map(
               (a) => `
         <div class="activity-item">
-          <div class="activity-icon">${a.icon || '•'}</div>
+          <div class="activity-icon">${activityMark(a.icon)}</div>
           <div class="activity-info">
             <span class="activity-title">${escapeHtml(a.title)}</span>
             <span class="activity-desc">${escapeHtml(a.desc || '')}</span>
@@ -515,7 +538,7 @@ const app = {
                     return `
                   <button type="button" class="gen-node ${m.isMatriarch ? 'matriarch' : ''} ${active ? 'active' : ''}"
                     onclick="app.openPerson('${m.id}')">
-                    <span class="gen-avatar">${m.avatar || '👤'}</span>
+                    ${avatarMarkup(m)}
                     <span class="gen-name">${escapeHtml(m.name)}</span>
                     <span class="gen-meta">${m.isMatriarch ? 'Head of the line' : escapeHtml(m.relation || 'Descendant')}${kids ? ' · ' + kids + ' child' + (kids > 1 ? 'ren' : '') : ''}</span>
                   </button>`;
@@ -536,7 +559,7 @@ const app = {
                 .map(
                   (m) => `
                 <button type="button" class="gen-node" onclick="app.openPerson('${m.id}')">
-                  <span class="gen-avatar">${m.avatar || '👤'}</span>
+                  ${avatarMarkup(m)}
                   <span class="gen-name">${escapeHtml(m.name)}</span>
                   <span class="gen-meta">Tap to set parent</span>
                 </button>`
@@ -566,9 +589,9 @@ const app = {
           const parent = members.find((p) => p.id === m.parentId);
           return `
         <div class="member-item ${active ? 'active' : ''} ${m.isMatriarch ? 'matriarch-row' : ''}" onclick="app.openPerson('${m.id}')">
-          <div class="member-avatar">${m.avatar}</div>
+          ${avatarMarkup(m)}
           <div class="member-info">
-            <div class="member-name">${escapeHtml(m.name)}${active ? ' · you' : ''}${m.isMatriarch ? ' · 🌹' : ''}</div>
+            <div class="member-name">${escapeHtml(m.name)}${active ? ' · you' : ''}${m.isMatriarch ? ' · matriarch' : ''}</div>
             <div class="member-role">${escapeHtml(generationLabel(m.gen))}${parent ? ' · child of ' + escapeHtml(parent.name) : ''}</div>
           </div>
           ${
@@ -675,7 +698,7 @@ const app = {
       const lesson = LESSONS.find((l) => !done.has(l.id)) || LESSONS[0];
       featured.dataset.id = lesson.id;
       featured.querySelector('h3').textContent = lesson.title;
-      featured.querySelector('.lesson-meta').innerHTML = `<span>⏱ ${lesson.minutes} min</span><span>📊 ${lesson.level}</span>`;
+      featured.querySelector('.lesson-meta').innerHTML = `<span>${lesson.minutes} min</span><span>${lesson.level}</span>`;
     }
 
     if (paths) {
@@ -686,16 +709,16 @@ const app = {
         if (done.has(l.id)) groups[l.path].done++;
       });
       const icons = {
-        'Investing 101': '📈',
-        Homeownership: '🏠',
-        'Trusts & Estates': '🏦',
-        'Business Ownership': '💼',
+        'Investing 101': 'INV',
+        Homeownership: 'HOME',
+        'Trusts & Estates': 'WILL',
+        'Business Ownership': 'BIZ',
       };
       paths.innerHTML = Object.entries(groups)
         .map(
           ([name, g]) => `
         <div class="path-card" onclick="app.openPath('${escapeHtml(name)}')">
-          <span class="path-icon">${icons[name] || '📚'}</span>
+          <span class="path-icon">${icons[name] || 'LEARN'}</span>
           <span class="path-title">${escapeHtml(name)}</span>
           <span class="path-progress">${g.done}/${g.total} lessons</span>
         </div>`
@@ -710,7 +733,7 @@ const app = {
             .map(
               (l) => `
           <div class="lesson-row" onclick="app.openLesson('${l.id}')">
-            <span class="lesson-row-icon">✅</span>
+            <span class="path-icon">DONE</span>
             <div class="lesson-row-info">
               <span class="lesson-row-title">${escapeHtml(l.title)}</span>
               <span class="lesson-row-date">Completed</span>
@@ -726,10 +749,13 @@ const app = {
     const me = this.currentMember();
     const name = document.getElementById('profile-name');
     const role = document.querySelector('.profile-role');
-    const av = document.querySelector('.profile-avatar');
+    const av = document.getElementById('profile-avatar');
     if (name) name.textContent = me?.name || '';
     if (role) role.textContent = (me?.role || '') + ' · ' + (this.state.familyName || '');
-    if (av) av.textContent = me?.avatar || '👑';
+    if (av) {
+      av.textContent = initials(me?.name || 'FW');
+      av.className = 'avatar lg' + (me?.isMatriarch ? ' avatar-matriarch' : '');
+    }
 
     const lessons = document.getElementById('pstat-lessons');
     const contrib = document.getElementById('pstat-contrib');
@@ -761,7 +787,7 @@ const app = {
           .map(
             (n) => `
         <div class="notification-item ${Date.now() - n.time < 172800000 ? 'unread' : ''}">
-          <div class="notif-icon">${n.icon || '•'}</div>
+          <div class="notif-icon">${activityMark(n.icon)}</div>
           <div class="notif-content">
             <span class="notif-title">${escapeHtml(n.title)}</span>
             <span class="notif-body">${escapeHtml(n.desc || '')}</span>
@@ -784,7 +810,7 @@ const app = {
             const mine = m.memberId === me?.id;
             return `
         <div class="chat-msg ${mine ? 'me' : ''}">
-          ${mine ? '' : `<span class="chat-avatar">${m.avatar || '👤'}</span>`}
+          ${mine ? '' : avatarMarkup({ name: m.name })}
           <div class="chat-bubble">
             ${mine ? '' : `<span class="chat-name">${escapeHtml(m.name)}</span>`}
             <p>${escapeHtml(m.text)}</p>
@@ -893,13 +919,13 @@ const app = {
       relation,
       parentId: parentId || null,
       birthYear: year ? Number(year) : null,
-      avatar: AVATARS[this.state.members.length % AVATARS.length],
+      avatar: initials(name),
       createdAt: Date.now(),
     };
     this.state.members.push(member);
     const parent = this.state.members.find((m) => m.id === parentId);
     this.persist({
-      icon: '🌳',
+      icon: 'TREE',
       title: `${name} added to the family tree`,
       desc: parent ? `Child of ${parent.name}` : 'Lineage to place',
     });
@@ -920,7 +946,11 @@ const app = {
     document.getElementById('modal-invite-title').textContent = m.isMatriarch ? 'Matriarch' : 'Edit Descendant';
     document.getElementById('person-id').value = m.id;
     document.getElementById('person-name-display').textContent = m.name;
-    document.getElementById('person-avatar-display').textContent = m.avatar || '👤';
+    const pav = document.getElementById('person-avatar-display');
+    if (pav) {
+      pav.textContent = initials(m.name);
+      pav.className = 'avatar' + (m.isMatriarch ? ' avatar-matriarch' : '');
+    }
     document.getElementById('person-detail').textContent = m.isMatriarch
       ? 'Head of this family line — every descendant branches from Cora Mae Walker.'
       : `${m.relation || 'Descendant'} · ${m.role || ''}`;
@@ -993,7 +1023,7 @@ const app = {
     m.birthYear = year ? Number(year) : null;
     const parent = this.state.members.find((x) => x.id === parentId);
     this.persist({
-      icon: '🌳',
+      icon: 'TREE',
       title: `${m.name}'s place on the tree updated`,
       desc: parent ? `Now under ${parent.name}` : 'Unplaced',
     });
@@ -1020,7 +1050,7 @@ const app = {
       this.state.currentMemberId =
         this.state.members.find((x) => !x.isMatriarch)?.id || MATRIARCH.id;
     }
-    this.persist({ icon: '👋', title: `${m.name} was removed`, desc: 'Family tree' });
+    this.persist({ icon: 'OUT', title: `${m.name} was removed`, desc: 'Family tree' });
     this.renderAll();
   },
 
@@ -1042,7 +1072,7 @@ const app = {
       createdAt: Date.now(),
     });
     this.persist({
-      icon: '🎯',
+      icon: 'GOAL',
       title: `Goal created: ${name}`,
       desc: money(target) + ' target',
     });
@@ -1070,7 +1100,7 @@ const app = {
     g.current = (Number(g.current) || 0) + amount;
     const me = this.currentMember();
     this.persist({
-      icon: '💰',
+      icon: 'ADD',
       title: `${me.name} added ${money(amount)} to ${g.name}`,
       desc: 'Family Goals',
     });
@@ -1083,7 +1113,7 @@ const app = {
     const g = this.state.goals.find((x) => x.id === id);
     if (!confirm(`Delete goal "${g?.name}"?`)) return;
     this.state.goals = this.state.goals.filter((x) => x.id !== id);
-    this.persist({ icon: '🗑️', title: `Goal removed: ${g.name}`, desc: 'Family Goals' });
+    this.persist({ icon: 'DEL', title: `Goal removed: ${g.name}`, desc: 'Family Goals' });
     this.renderAll();
   },
 
@@ -1106,7 +1136,7 @@ const app = {
         a.owner = owner;
       }
       this.persist({
-        icon: '✏️',
+        icon: 'EDIT',
         title: `${me.name} updated ${name}`,
         desc: money(value),
       });
@@ -1121,7 +1151,7 @@ const app = {
         createdAt: Date.now(),
       });
       this.persist({
-        icon: '💰',
+        icon: 'ASSET',
         title: `${me.name} added asset: ${name}`,
         desc: money(value),
       });
@@ -1147,7 +1177,7 @@ const app = {
     const a = this.state.assets.find((x) => x.id === id);
     if (!confirm(`Delete "${a?.name}"?`)) return;
     this.state.assets = this.state.assets.filter((x) => x.id !== id);
-    this.persist({ icon: '🗑️', title: `Removed asset: ${a.name}`, desc: money(a.value) });
+    this.persist({ icon: 'DEL', title: `Removed asset: ${a.name}`, desc: money(a.value) });
     this.renderAll();
   },
 
@@ -1208,7 +1238,7 @@ const app = {
       const lesson = LESSONS.find((l) => l.id === id);
       const me = this.currentMember();
       this.persist({
-        icon: '📚',
+        icon: 'LEARN',
         title: `${me.name} completed "${lesson?.title}"`,
         desc: 'Wealth Academy',
       });
@@ -1316,8 +1346,8 @@ const app = {
 
     ctx.beginPath();
     const grad = ctx.createLinearGradient(0, 0, 0, h);
-    grad.addColorStop(0, 'rgba(212,168,83,0.22)');
-    grad.addColorStop(1, 'rgba(212,168,83,0)');
+    grad.addColorStop(0, CHART.fillTop);
+    grad.addColorStop(1, CHART.fillBottom);
     ctx.fillStyle = grad;
     data.forEach((val, i) => {
       const x = (i / (data.length - 1)) * (w - 24) + 12;
@@ -1335,7 +1365,7 @@ const app = {
     ctx.fill();
 
     ctx.beginPath();
-    ctx.strokeStyle = '#d4a853';
+    ctx.strokeStyle = CHART.stroke;
     ctx.lineWidth = 2.5;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
@@ -1351,7 +1381,7 @@ const app = {
       const x = (i / (data.length - 1)) * (w - 24) + 12;
       const y = h - 14 - ((val - min) / range) * (h - 28);
       ctx.beginPath();
-      ctx.fillStyle = '#d4a853';
+      ctx.fillStyle = CHART.stroke;
       ctx.arc(x, y, i === data.length - 1 ? 5 : 3, 0, Math.PI * 2);
       ctx.fill();
     });
