@@ -3,9 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <meta name="description" content="FAM — for descendants of Cora Mae Walker. Build generational wealth together.">
+  <meta name="description" content="FAM — for descendants of Cora Mae Walker.">
   <meta name="theme-color" content="#2f4f3e">
-  <title>FAM — Descendants of Cora Mae Walker</title>
+  <title>FAM — Cora Mae Walker</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap" rel="stylesheet">
@@ -13,7 +13,6 @@
 </head>
 <body>
   <div id="app">
-    <!-- LANDING -->
     <div id="splash-screen" class="screen active">
       <div class="splash-visual" aria-hidden="true">
         <div class="splash-orb one"></div>
@@ -22,180 +21,107 @@
       </div>
       <div class="splash-content">
         <div class="brand-mark">FAM</div>
-        <h1 class="splash-title">Her line lives here.</h1>
-        <p class="splash-subtitle">A private home for descendants of Cora Mae Walker — genealogy, shared goals, and wealth that outlasts us.</p>
+        <h1 class="splash-title">Cora Mae Walker’s family.</h1>
+        <p class="splash-subtitle">Your people. Your photos. Your tree.</p>
         <div class="cta-row">
-          <button class="btn-primary" onclick="app.navigate('signup')">Enter the family hub</button>
-          <button class="btn-ghost" onclick="app.login()">I already have one here</button>
-          <button class="btn-skip" onclick="app.continueAsGuest()">Quick start as Kahlil</button>
+          <button class="btn-primary" onclick="app.navigate('signup')">Get started</button>
+          <button class="btn-ghost" onclick="app.login()">Open mine</button>
         </div>
       </div>
     </div>
 
-    <!-- ONBOARDING -->
-    <div id="onboarding-screen" class="screen">
-      <div class="onboarding-slides">
-        <div class="slide active" data-slide="0">
-          <div class="slide-mark">CM</div>
-          <h2>Cora Mae Walker first</h2>
-          <p>She stands at the head of every branch. Map children, grandchildren, and everyone who follows.</p>
-        </div>
-        <div class="slide" data-slide="1">
-          <div class="slide-mark">$</div>
-          <h2>Wealth as a family practice</h2>
-          <p>Log assets, fund shared goals, and watch net worth grow with the line — not just one household.</p>
-        </div>
-        <div class="slide" data-slide="2">
-          <div class="slide-mark">Aa</div>
-          <h2>Learn across generations</h2>
-          <p>Short lessons on compounding, emergency funds, budgeting, and leaving things clearer than we found them.</p>
-        </div>
-        <div class="slide" data-slide="3">
-          <div class="slide-mark">▣</div>
-          <h2>Faces of the line</h2>
-          <p>Build a family album — tag who’s in each photo, set portraits on the tree, keep moments close.</p>
-        </div>
-      </div>
-      <div class="onboarding-dots">
-        <span class="dot active"></span>
-        <span class="dot"></span>
-        <span class="dot"></span>
-        <span class="dot"></span>
-      </div>
-      <button class="btn-primary" onclick="app.nextOnboarding()">Continue</button>
-      <button class="btn-skip" onclick="app.navigate('signup')">Skip intro</button>
-    </div>
-
-    <!-- SETUP -->
     <div id="signup-screen" class="screen">
-      <div class="auth-card">
+      <div class="auth-card simple">
         <div class="brand-mark small">FAM</div>
-        <h2>Join the line</h2>
-        <p class="auth-subtitle">For descendants of Cora Mae Walker. Your hub stays on this device.</p>
+        <h2>What’s your name?</h2>
+        <p class="auth-subtitle">We’ll put you on Cora Mae Walker’s tree.</p>
         <div class="form-group">
           <label>Your name</label>
-          <input type="text" placeholder="Kahlil" id="signup-name" autocomplete="name">
+          <input type="text" placeholder="Your name" id="signup-name" autocomplete="name">
         </div>
-        <div class="form-group">
-          <label>Family name</label>
-          <input type="text" id="signup-family" value="Descendants of Cora Mae Walker" autocomplete="organization">
-        </div>
-        <button class="btn-primary full" onclick="app.signup()">Create family hub</button>
-        <p class="auth-footer">Already set up here? <a onclick="app.login()">Open existing</a></p>
+        <input type="hidden" id="signup-family" value="Descendants of Cora Mae Walker">
+        <button class="btn-primary full" onclick="app.signup()">Continue</button>
+        <p class="auth-footer"><a onclick="app.continueAsGuest()">Continue as Kahlil</a></p>
       </div>
     </div>
 
     <div id="login-screen" class="screen">
-      <div class="auth-card">
+      <div class="auth-card simple">
         <div class="brand-mark small">FAM</div>
         <h2>Welcome back</h2>
-        <p class="auth-subtitle">Open the hub saved on this device, or import a family backup.</p>
-        <button class="btn-primary full" onclick="app.login()">Open family hub</button>
+        <p class="auth-subtitle">Open the family hub on this phone.</p>
+        <button class="btn-primary full" onclick="app.login()">Open</button>
         <button class="btn-ghost" style="margin-top:10px" onclick="app.importData()">Import backup</button>
-        <p class="auth-footer">New here? <a onclick="app.navigate('signup')">Create a hub</a></p>
+        <p class="auth-footer"><a onclick="app.navigate('signup')">Start fresh</a></p>
       </div>
     </div>
 
-    <!-- MAIN -->
     <div id="main-app" class="screen">
-      <header class="app-header">
+      <header class="app-header simple-header">
         <div class="header-left">
-          <button class="family-avatar" onclick="app.navigate('profile')" aria-label="Profile">
-            <span class="avatar" id="header-avatar">FW</span>
-          </button>
-          <div class="header-greeting">
-            <span class="brand-mini">FAM</span>
-            <span class="greeting-name" id="user-greeting">Family</span>
-          </div>
+          <span class="brand-mini">FAM</span>
+          <span class="greeting-name" id="user-greeting">Family</span>
         </div>
-        <div class="header-right">
-          <button class="icon-btn" onclick="app.navigate('notifications')" aria-label="Activity">
-            <svg viewBox="0 0 24 24"><path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.64-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.63 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/></svg>
-            <span class="badge" id="notif-badge">0</span>
-          </button>
-        </div>
+        <button class="family-avatar" onclick="app.navigate('profile')" aria-label="You">
+          <span class="avatar" id="header-avatar">FW</span>
+        </button>
       </header>
 
       <main class="app-content" id="app-content">
+        <!-- HOME: only hero + one next step -->
         <div id="view-dashboard" class="view active">
           <section class="home-hero" id="home-hero"></section>
-
-          <section class="next-step" id="next-step"></section>
-
+          <section class="next-step big" id="next-step"></section>
           <div id="home-photo-strip" class="home-photo-strip"></div>
-
-          <button type="button" class="wealth-compact" id="wealth-compact" onclick="app.navigate('wealth')">
-            <div>
-              <span class="wealth-label">Family net worth</span>
-              <div class="wealth-amount" id="net-worth">$0</div>
-              <span class="wealth-trend" id="wealth-trend">Getting started</span>
-            </div>
-            <div class="wealth-chart compact">
-              <canvas id="wealthChart" width="140" height="64"></canvas>
-            </div>
-          </button>
-
-          <div class="section-header">
-            <h3>Goals in motion</h3>
-            <a onclick="app.navigate('goals')">All</a>
-          </div>
-          <div class="goals-preview" id="goals-preview"></div>
-
-          <div class="section-header">
-            <h3>Recent</h3>
-            <a onclick="app.navigate('notifications')">All</a>
-          </div>
-          <div class="activity-list" id="activity-list"></div>
         </div>
 
+        <!-- TREE -->
         <div id="view-family" class="view">
           <div class="view-intro">
-            <h2 class="view-title">The tree</h2>
-            <p class="view-sub" id="family-name-label">Descendants of Cora Mae Walker</p>
-            <p class="hint-text" id="descendant-count">0 descendants</p>
+            <h2 class="view-title">Tree</h2>
+            <p class="hint-text" id="descendant-count">Add people under Cora Mae</p>
           </div>
+          <p class="view-sub hidden" id="family-name-label">Descendants of Cora Mae Walker</p>
           <div class="family-tree" id="family-tree"></div>
           <div class="sticky-cta">
-            <button class="btn-primary full" onclick="app.showModal('invite')">Add descendant</button>
+            <button class="btn-primary full" onclick="app.showModal('invite')">Add someone</button>
           </div>
-          <div class="section-header"><h3>Everyone</h3></div>
-          <p class="hint-text">Tap someone to place them under a parent, or act as them.</p>
           <div class="member-list" id="member-list"></div>
         </div>
 
+        <!-- PHOTOS -->
         <div id="view-photos" class="view">
-          <div class="view-intro">
-            <h2 class="view-title">Photos</h2>
-            <p class="view-sub">Family album</p>
-            <p class="hint-text" id="photo-count">No photos yet</p>
-          </div>
-          <div class="photo-toolbar">
-            <button class="btn-primary" onclick="app.triggerPhotoPick()">Add photos</button>
+          <div class="view-intro row">
+            <div>
+              <h2 class="view-title">Photos</h2>
+              <p class="hint-text" id="photo-count">Tap + to add</p>
+            </div>
+            <button class="btn-primary sm" onclick="app.triggerPhotoPick()">Add</button>
           </div>
           <div class="photo-grid" id="photo-grid"></div>
-          <p class="hint-text photo-privacy">Saved privately on this device.</p>
         </div>
 
+        <!-- Hidden advanced views (reachable from You) -->
         <div id="view-wealth" class="view">
-          <h2 class="view-title">Wealth</h2>
-          <p class="hint-text">What the line holds — homes, accounts, cash, and more.</p>
+          <div class="view-intro">
+            <h2 class="view-title">Money</h2>
+            <p class="hint-text">Optional — what the family holds</p>
+          </div>
           <div class="wealth-breakdown" id="wealth-breakdown"></div>
           <div class="section-header">
             <h3>Assets</h3>
             <a onclick="app.showModal('add-asset')">Add</a>
           </div>
           <div class="asset-list" id="asset-list"></div>
-          <div class="section-header"><h3>Simulator</h3></div>
-          <div class="simulator-card">
-            <p class="sim-note">Grows today’s net worth at your return rate, then adds monthly contributions.</p>
+          <div class="simulator-card hidden">
             <div class="sim-inputs">
               <div class="sim-field">
-                <label>Monthly contribution</label>
+                <label>Monthly</label>
                 <input type="range" min="100" max="10000" value="1000" id="sim-contribution" oninput="app.updateSimulator()">
                 <span id="sim-contribution-val">$1,000</span>
               </div>
               <div class="sim-field">
-                <label>Annual return %</label>
+                <label>Return %</label>
                 <input type="range" min="1" max="15" value="8" id="sim-return" oninput="app.updateSimulator()">
                 <span id="sim-return-val">8%</span>
               </div>
@@ -206,34 +132,31 @@
               </div>
             </div>
             <div class="sim-result">
-              <span class="sim-result-label">Projected wealth</span>
+              <span class="sim-result-label">Projected</span>
               <span class="sim-result-amount" id="sim-result">$0</span>
             </div>
           </div>
         </div>
 
         <div id="view-goals" class="view">
-          <h2 class="view-title">Goals</h2>
-          <p class="hint-text">Shared targets the family funds together.</p>
+          <div class="view-intro">
+            <h2 class="view-title">Goals</h2>
+            <p class="hint-text">Optional shared targets</p>
+          </div>
           <div class="goals-list" id="goals-list"></div>
-          <button class="btn-primary full" onclick="app.showModal('add-goal')">Create goal</button>
+          <div class="goals-preview hidden" id="goals-preview"></div>
+          <button class="btn-primary full" onclick="app.showModal('add-goal')">Add goal</button>
         </div>
 
         <div id="view-learn" class="view">
-          <h2 class="view-title">Academy</h2>
           <div class="lesson-card featured" id="featured-lesson" data-id="compound">
-            <div class="lesson-badge">Next lesson</div>
-            <h3>The Power of Compound Interest</h3>
-            <p>How small, steady contributions become wealth that can serve the next generation.</p>
-            <div class="lesson-meta">
-              <span>5 min</span>
-              <span>Beginner</span>
-            </div>
-            <button class="btn-primary" onclick="app.startLesson()">Start lesson</button>
+            <div class="lesson-badge">Lesson</div>
+            <h3>Compound Interest</h3>
+            <p>How small contributions grow across generations.</p>
+            <div class="lesson-meta"><span>5 min</span><span>Beginner</span></div>
+            <button class="btn-primary" onclick="app.startLesson()">Start</button>
           </div>
-          <div class="section-header"><h3>Paths</h3></div>
           <div class="paths-grid" id="paths-grid"></div>
-          <div class="section-header"><h3>Completed</h3></div>
           <div class="lessons-list" id="lessons-list"></div>
         </div>
 
@@ -241,37 +164,25 @@
           <div class="profile-header">
             <div class="avatar lg" id="profile-avatar">FW</div>
             <h2 class="profile-name" id="profile-name">You</h2>
-            <p class="profile-role">Family Admin</p>
-          </div>
-          <div class="profile-stats">
-            <div class="pstat">
-              <span class="pstat-num" id="pstat-lessons">0</span>
-              <span class="pstat-label">Lessons</span>
-            </div>
-            <div class="pstat">
-              <span class="pstat-num" id="pstat-contrib">$0</span>
-              <span class="pstat-label">In goals</span>
-            </div>
-            <div class="pstat">
-              <span class="pstat-num" id="pstat-family">1</span>
-              <span class="pstat-label">On tree</span>
-            </div>
+            <p class="profile-role">On Cora Mae’s tree</p>
           </div>
           <div class="form-group profile-switch">
             <label>Acting as</label>
             <select id="member-switcher" onchange="app.onMemberSwitch(this)"></select>
           </div>
           <div class="profile-menu">
-            <button class="menu-item" onclick="app.copyShareLink()"><span class="menu-key">LINK</span> Copy site link</button>
-            <button class="menu-item" onclick="app.exportData()"><span class="menu-key">OUT</span> Export backup</button>
-            <button class="menu-item" onclick="app.importData()"><span class="menu-key">IN</span> Import backup</button>
-            <button class="menu-item" onclick="app.showModal('invite')"><span class="menu-key">ADD</span> Add descendant</button>
-            <button class="menu-item" onclick="app.navigate('family')"><span class="menu-key">TREE</span> View genealogy</button>
-            <button class="menu-item" onclick="app.navigate('photos')"><span class="menu-key">PIC</span> Family photos</button>
-            <button class="menu-item" onclick="app.navigate('wealth')"><span class="menu-key">$</span> Wealth hub</button>
-            <button class="menu-item" onclick="app.navigate('learn')"><span class="menu-key">LEARN</span> Wealth academy</button>
-            <button class="menu-item danger" onclick="app.signOut()"><span class="menu-key">EXIT</span> Close hub</button>
-            <button class="menu-item danger" onclick="app.resetAll()"><span class="menu-key">ERASE</span> Erase this device</button>
+            <button class="menu-item" onclick="app.copyShareLink()"><span class="menu-key">SHARE</span> Copy link</button>
+            <button class="menu-item" onclick="app.exportData()"><span class="menu-key">SAVE</span> Export backup</button>
+            <button class="menu-item" onclick="app.importData()"><span class="menu-key">LOAD</span> Import backup</button>
+            <button class="menu-item" onclick="app.navigate('goals')"><span class="menu-key">GOAL</span> Goals</button>
+            <button class="menu-item" onclick="app.navigate('wealth')"><span class="menu-key">$</span> Money</button>
+            <button class="menu-item danger" onclick="app.signOut()"><span class="menu-key">EXIT</span> Close</button>
+            <button class="menu-item danger" onclick="app.resetAll()"><span class="menu-key">ERASE</span> Erase device data</button>
+          </div>
+          <div class="profile-stats hidden">
+            <div class="pstat"><span class="pstat-num" id="pstat-lessons">0</span><span class="pstat-label">Lessons</span></div>
+            <div class="pstat"><span class="pstat-num" id="pstat-contrib">$0</span><span class="pstat-label">Goals</span></div>
+            <div class="pstat"><span class="pstat-num" id="pstat-family">1</span><span class="pstat-label">People</span></div>
           </div>
           <input type="file" id="import-file" accept="application/json,.json" hidden onchange="app.handleImport(this)">
         </div>
@@ -279,6 +190,7 @@
         <div id="view-notifications" class="view">
           <h2 class="view-title">Activity</h2>
           <div class="notification-list" id="notification-list"></div>
+          <div class="activity-list hidden" id="activity-list"></div>
         </div>
       </main>
 
@@ -287,27 +199,21 @@
         <h2 id="lesson-title">Lesson</h2>
         <p class="lesson-meta-line" id="lesson-meta-line"></p>
         <div class="lesson-body" id="lesson-body"></div>
-        <button class="btn-primary full" id="lesson-complete-btn" onclick="app.completeLesson()">Mark complete</button>
+        <button class="btn-primary full" id="lesson-complete-btn" onclick="app.completeLesson()">Done</button>
       </div>
 
-      <nav class="bottom-nav" id="bottom-nav">
+      <nav class="bottom-nav simple-nav" id="bottom-nav">
         <button class="nav-item active" data-view="dashboard" onclick="app.navigate('dashboard')">
           <svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
           <span>Home</span>
         </button>
+        <button class="nav-item" data-view="family" onclick="app.navigate('family')">
+          <svg viewBox="0 0 24 24"><path d="M12 2L3 7v2h18V7L12 2zm-7 9v8h2v-6h2v6h2v-4h2v4h2v-6h2v6h2v-8H5z"/></svg>
+          <span>Tree</span>
+        </button>
         <button class="nav-item" data-view="photos" onclick="app.navigate('photos')">
           <svg viewBox="0 0 24 24"><path d="M21 19V5c0-1.1-.9-2-2-2H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2zM8.5 13.5l2.5 3.01L14.5 12l4.5 6H5l3.5-4.5z"/></svg>
           <span>Photos</span>
-        </button>
-        <button class="nav-item nav-center" data-view="family" onclick="app.navigate('family')">
-          <span class="nav-center-orb" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="22" height="22"><path fill="currentColor" d="M12 2L3 7v2h18V7L12 2zm-7 9v8h2v-6h2v6h2v-4h2v4h2v-6h2v6h2v-8H5z"/></svg>
-          </span>
-          <span class="label">Tree</span>
-        </button>
-        <button class="nav-item" data-view="goals" onclick="app.navigate('goals')">
-          <svg viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zM9 17H7v-7h2v7zm4 0h-2V7h2v10zm4 0h-2v-4h2v4z"/></svg>
-          <span>Goals</span>
         </button>
         <button class="nav-item" data-view="profile" onclick="app.navigate('profile')">
           <svg viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg>
@@ -316,6 +222,8 @@
       </nav>
 
       <input type="file" id="photo-file-input" accept="image/*" multiple hidden onchange="app.onPhotoFilesSelected(this)">
+      <!-- charts need a canvas somewhere for wealth when opened -->
+      <canvas id="wealthChart" class="hidden" width="1" height="1"></canvas>
     </div>
 
     <div id="photo-lightbox" class="photo-lightbox" onclick="if(event.target===this)app.closeLightbox()">
@@ -325,7 +233,7 @@
         <strong id="lightbox-caption">Family moment</strong>
         <p id="lightbox-tags">Untagged</p>
         <div class="lightbox-actions">
-          <button class="btn-ghost slim" onclick="app.setLightboxAsPortrait()">Use as portrait</button>
+          <button class="btn-ghost slim" onclick="app.setLightboxAsPortrait()">Set as portrait</button>
           <button class="btn-ghost slim danger-text" onclick="app.deleteLightboxPhoto()">Delete</button>
         </div>
       </div>
@@ -334,42 +242,21 @@
     <div class="modal-overlay" id="modal-overlay" onclick="app.hideModal()"></div>
 
     <div class="modal" id="modal-invite">
-      <h3 id="modal-invite-title">Add descendant</h3>
+      <h3 id="modal-invite-title">Add someone</h3>
       <div id="invite-form">
-        <p>Place them under someone already on Cora Mae Walker’s tree.</p>
+        <p>Who are you adding to Cora Mae’s tree?</p>
         <div class="form-group">
           <label>Name</label>
           <input type="text" placeholder="Full name" id="invite-name">
         </div>
         <div class="form-group">
-          <label>Parent on the tree</label>
+          <label>Child of</label>
           <select id="invite-parent"></select>
         </div>
-        <div class="form-group">
-          <label>Relationship to parent</label>
-          <select id="invite-relation">
-            <option>Child</option>
-            <option>Descendant</option>
-            <option>Spouse</option>
-            <option>Sibling</option>
-            <option>Cousin</option>
-            <option>Other</option>
-          </select>
-        </div>
-        <div class="form-group">
-          <label>Birth year (optional)</label>
-          <input type="number" placeholder="e.g. 1952" id="invite-year" min="1850" max="2030">
-        </div>
-        <div class="form-group">
-          <label>Hub role</label>
-          <select id="invite-role">
-            <option>Contributor</option>
-            <option>Learner</option>
-            <option>Viewer</option>
-            <option>Admin</option>
-          </select>
-        </div>
-        <button class="btn-primary full" id="invite-submit" onclick="app.sendInvite()">Add to tree</button>
+        <input type="hidden" id="invite-relation" value="Child">
+        <input type="hidden" id="invite-role" value="Contributor">
+        <input type="hidden" id="invite-year" value="">
+        <button class="btn-primary full" id="invite-submit" onclick="app.sendInvite()">Add</button>
       </div>
       <div id="person-editor" class="hidden">
         <div class="person-hero">
@@ -382,85 +269,66 @@
         <input type="hidden" id="person-id">
         <div id="person-parent-wrap">
           <div class="form-group">
-            <label>Parent on the tree</label>
+            <label>Child of</label>
             <select id="person-parent"></select>
           </div>
-          <div class="form-group">
-            <label>Relationship</label>
-            <select id="person-relation">
-              <option>Child</option>
-              <option>Descendant</option>
-              <option>Spouse</option>
-              <option>Sibling</option>
-              <option>Cousin</option>
-              <option>Other</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Birth year (optional)</label>
-            <input type="number" id="person-year" placeholder="e.g. 1952" min="1850" max="2030">
-          </div>
+          <input type="hidden" id="person-relation" value="Child">
+          <input type="hidden" id="person-year" value="">
         </div>
-        <button class="btn-primary full" id="person-save" onclick="app.savePersonLineage()">Save on tree</button>
+        <button class="btn-primary full" id="person-save" onclick="app.savePersonLineage()">Save</button>
         <button class="btn-ghost full" id="person-act" style="margin-top:10px">Close</button>
       </div>
     </div>
 
     <div class="modal" id="modal-add-photo">
-      <h3>Add to album</h3>
+      <h3>Almost done</h3>
       <div class="photo-preview" id="photo-preview"></div>
       <div class="form-group">
-        <label>Caption</label>
-        <input type="text" placeholder="Reunion 2024, Sunday dinner…" id="photo-caption">
+        <label>Caption (optional)</label>
+        <input type="text" placeholder="What’s happening?" id="photo-caption">
       </div>
       <div class="form-group">
-        <label>Who’s in this?</label>
+        <label>Who’s in it? (optional)</label>
         <div class="chip-field" id="photo-tag-chips"></div>
       </div>
       <label class="check-row">
         <input type="checkbox" id="photo-as-portrait">
-        <span>Use as tree portrait for the first tagged person</span>
+        <span>Use as their face on the tree</span>
       </label>
-      <button class="btn-primary full" onclick="app.savePhotoFromModal()">Save photo</button>
+      <button class="btn-primary full" onclick="app.savePhotoFromModal()">Save</button>
     </div>
 
     <div class="modal" id="modal-add-goal">
-      <h3>Create goal</h3>
+      <h3>New goal</h3>
       <div class="form-group">
-        <label>Goal name</label>
-        <input type="text" placeholder="e.g. Family reunion fund" id="goal-name">
+        <label>Name</label>
+        <input type="text" placeholder="Family reunion fund" id="goal-name">
       </div>
       <div class="form-group">
-        <label>Target amount</label>
+        <label>Target $</label>
         <input type="number" placeholder="5000" id="goal-amount" min="1">
       </div>
-      <div class="form-group">
-        <label>Already saved</label>
-        <input type="number" placeholder="0" id="goal-current" min="0" value="0">
-      </div>
-      <div class="form-group">
-        <label>Target date</label>
-        <input type="date" id="goal-date">
-      </div>
-      <button class="btn-primary full" onclick="app.createGoal()">Create goal</button>
+      <input type="hidden" id="goal-current" value="0">
+      <input type="hidden" id="goal-date" value="">
+      <button class="btn-primary full" onclick="app.createGoal()">Save</button>
     </div>
 
     <div class="modal" id="modal-contribute">
-      <h3>Contribute</h3>
+      <h3>Add money</h3>
       <p id="contribute-label">Goal</p>
       <input type="hidden" id="contribute-goal-id">
       <div class="form-group">
         <label>Amount</label>
         <input type="number" placeholder="100" id="contribute-amount" min="1">
       </div>
-      <button class="btn-primary full" onclick="app.contributeGoal()">Add contribution</button>
+      <button class="btn-primary full" onclick="app.contributeGoal()">Save</button>
     </div>
 
     <div class="modal" id="modal-add-asset">
       <h3 id="asset-modal-title">Add asset</h3>
       <div class="form-group">
         <label>Name</label>
-        <input type="text" placeholder="e.g. Primary home, 401(k)" id="asset-name">
+        <input type="text" placeholder="Home, savings…" id="asset-name">
       </div>
       <div class="form-group">
         <label>Value ($)</label>
@@ -469,33 +337,29 @@
       <div class="form-group">
         <label>Type</label>
         <select id="asset-type">
+          <option value="cash">Cash & Savings</option>
           <option value="real_estate">Real Estate</option>
           <option value="investments">Investments</option>
-          <option value="cash">Cash & Savings</option>
-          <option value="vehicles">Vehicles & Assets</option>
+          <option value="vehicles">Vehicles</option>
           <option value="business">Business</option>
           <option value="other">Other</option>
         </select>
       </div>
-      <div class="form-group">
-        <label>Owner (optional)</label>
-        <input type="text" placeholder="Whose name is it in?" id="asset-owner">
-      </div>
-      <button class="btn-primary full" onclick="app.saveAsset()">Save asset</button>
+      <input type="hidden" id="asset-owner" value="">
+      <button class="btn-primary full" onclick="app.saveAsset()">Save</button>
     </div>
 
     <div class="modal" id="modal-message">
-      <h3>Family chat</h3>
+      <h3>Chat</h3>
       <div class="chat-messages" id="chat-messages"></div>
       <div class="chat-input">
-        <input type="text" placeholder="Write a note to the family…" id="chat-input-field" onkeypress="app.handleChatKey(event)">
+        <input type="text" placeholder="Message…" id="chat-input-field" onkeypress="app.handleChatKey(event)">
         <button onclick="app.sendMessage()" aria-label="Send">↑</button>
       </div>
     </div>
 
     <div class="toast" id="toast"></div>
   </div>
-
   <script src="app.js"></script>
 </body>
 </html>

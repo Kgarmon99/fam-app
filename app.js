@@ -502,15 +502,15 @@ const app = {
 
   signup() {
     const name = document.getElementById('signup-name').value.trim();
-    const family = document.getElementById('signup-family').value.trim() || FAMILY_DEFAULT;
+    const family = document.getElementById('signup-family')?.value.trim() || FAMILY_DEFAULT;
     if (!name) {
-      this.showToast('Add your name');
+      this.showToast('Type your name');
       return;
     }
     this.state = Store.blank(name, family, false);
     Store.save(this.state);
-    this.showToast('Welcome — place yourself under ' + MATRIARCH.name + "'s line");
-    setTimeout(() => this.navigate('family'), 500);
+    this.showToast('Welcome — put yourself on the tree');
+    setTimeout(() => this.navigate('family'), 400);
   },
 
   continueAsGuest() {
@@ -596,62 +596,51 @@ const app = {
   nextStepGuide() {
     const members = this.state.members || [];
     const photos = this.state.photos || [];
-    const goals = this.state.goals || [];
-    const assets = this.state.assets || [];
-    const me = this.currentMember();
     const unplaced = members.filter((m) => !m.isMatriarch && generationOf(m, members) < 0);
 
     if (unplaced.length) {
       return {
-        kicker: 'Place yourself',
-        title: `Connect ${unplaced[0].name.split(' ')[0]} to the line`,
-        body: `Put someone under ${MATRIARCH.name} so the tree starts telling the real story.`,
-        cta: 'Open the tree',
+        kicker: 'Step 1',
+        title: `Put ${unplaced[0].name.split(' ')[0]} on the tree`,
+        body: `Tap them, then choose who they’re under.`,
+        cta: 'Open tree',
         action: "app.navigate('family')",
       };
     }
     if (members.filter((m) => !m.isMatriarch).length < 2) {
       return {
-        kicker: 'Grow the line',
-        title: 'Add the next descendant',
-        body: 'Start with a parent, child, or sibling you know well.',
-        cta: 'Add descendant',
+        kicker: 'Step 1',
+        title: 'Add someone you love',
+        body: 'A parent, child, sibling — anyone under Cora Mae.',
+        cta: 'Add someone',
         action: "app.showModal('invite')",
       };
     }
     if (!photos.length) {
       return {
-        kicker: 'Make it personal',
-        title: 'Add the first family photo',
-        body: 'A face on the tree changes everything. Tag who’s in it, then set a portrait.',
-        cta: 'Add a photo',
+        kicker: 'Step 2',
+        title: 'Add a family photo',
+        body: 'Then set it as someone’s face on the tree.',
+        cta: 'Add photo',
         action: 'app.triggerPhotoPick()',
       };
     }
-    if (!goals.length) {
+    const missingPortrait = members.find((m) => !m.isMatriarch && !portraitUrls[m.id]);
+    if (missingPortrait) {
       return {
-        kicker: 'Build together',
-        title: 'Create one shared goal',
-        body: 'Vacation, emergency fund, reunion — pick something the family can fund side by side.',
-        cta: 'Create goal',
-        action: "app.showModal('add-goal')",
-      };
-    }
-    if (!assets.length) {
-      return {
-        kicker: 'See the full picture',
-        title: 'Log a family asset',
-        body: 'Homes, savings, investments — net worth becomes real when the line is counted.',
-        cta: 'Add asset',
-        action: "app.showModal('add-asset')",
+        kicker: 'Step 3',
+        title: `Give ${missingPortrait.name.split(' ')[0]} a face`,
+        body: 'Open a photo → Set as portrait.',
+        cta: 'Open photos',
+        action: "app.navigate('photos')",
       };
     }
     return {
-      kicker: greeting() + (me ? ', ' + me.name.split(' ')[0] : ''),
-      title: 'Keep the line moving',
-      body: 'Add a memory, check a goal, or invite another cousin into the hub.',
-      cta: 'Open album',
-      action: "app.navigate('photos')",
+      kicker: 'You’re set',
+      title: 'Keep building the line',
+      body: 'Add people or photos anytime.',
+      cta: 'Add someone',
+      action: "app.showModal('invite')",
     };
   },
 
@@ -666,13 +655,9 @@ const app = {
       hero.innerHTML = `
         <div class="home-hero-bg" ${coverUrl ? `style="background-image:url('${coverUrl}')"` : ''}></div>
         <div class="home-hero-content">
-          <span class="home-kicker">Descendants of</span>
+          <span class="home-kicker">Family of</span>
           <h1>${escapeHtml(MATRIARCH.name)}</h1>
-          <p>${n} descendant${n === 1 ? '' : 's'} · ${(photos || []).length} photo${(photos || []).length === 1 ? '' : 's'} · building wealth together</p>
-          <div class="home-hero-actions">
-            <button class="btn-primary sm" onclick="app.navigate('family')">View tree</button>
-            <button class="btn-ghost sm light" onclick="app.triggerPhotoPick()">Add photo</button>
-          </div>
+          <p>${n} people · ${photos.length} photos</p>
         </div>`;
     }
 
@@ -685,45 +670,7 @@ const app = {
           <strong>${escapeHtml(g.title)}</strong>
           <p>${escapeHtml(g.body)}</p>
         </div>
-        <button class="btn-primary sm" onclick="${g.action}">${escapeHtml(g.cta)}</button>`;
-    }
-
-    const nw = this.netWorth();
-    const el = document.getElementById('net-worth');
-    if (el) el.textContent = money(nw);
-
-    const hist = this.state.netWorthHistory || [];
-    const trend = document.getElementById('wealth-trend');
-    if (trend) {
-      if (hist.length >= 2) {
-        const first = hist[0].v;
-        const pct = first ? ((nw - first) / Math.abs(first)) * 100 : 0;
-        trend.textContent = (pct >= 0 ? '+' : '') + pct.toFixed(1) + '% since you started';
-        trend.className = 'wealth-trend ' + (pct >= 0 ? 'up' : 'down');
-      } else {
-        trend.textContent = nw ? 'Tap for details' : 'Add assets to begin';
-        trend.className = 'wealth-trend';
-      }
-    }
-
-    const list = document.getElementById('activity-list');
-    if (list) {
-      const items = (this.state.activity || []).slice(0, 4);
-      list.innerHTML = items.length
-        ? items
-            .map(
-              (a) => `
-        <div class="activity-item">
-          <div class="activity-icon">${activityMark(a.icon)}</div>
-          <div class="activity-info">
-            <span class="activity-title">${escapeHtml(a.title)}</span>
-            <span class="activity-desc">${escapeHtml(a.desc || '')}</span>
-          </div>
-          <span class="activity-time">${timeAgo(a.time)}</span>
-        </div>`
-            )
-            .join('')
-        : `<div class="empty-state compact"><p>Your family’s story will show up here.</p></div>`;
+        <button class="btn-primary" onclick="${g.action}">${escapeHtml(g.cta)}</button>`;
     }
 
     this.populateGoalsPreview();
@@ -756,9 +703,9 @@ const app = {
 
       tree.innerHTML = `
         <div class="tree-dedication">
-          <span class="tree-dedication-label">Genealogy</span>
-          <h3>Line of ${escapeHtml(MATRIARCH.name)}</h3>
-          <p>${members.length} on the tree · tap a face to place or act as them</p>
+          <span class="tree-dedication-label">Starts with</span>
+          <h3>${escapeHtml(MATRIARCH.name)}</h3>
+          <p>Tap a person to place them</p>
         </div>
         <div class="genealogy">
           ${gens
@@ -1073,11 +1020,7 @@ const app = {
     if (!strip) return;
     const photos = (this.state.photos || []).filter((p) => photoUrls[p.id]).slice(0, 5);
     if (!photos.length) {
-      strip.innerHTML = `
-        <button type="button" class="photo-empty-cta" onclick="app.triggerPhotoPick()">
-          <span class="photo-empty-title">Start the family album</span>
-          <span class="photo-empty-sub">Drop in a reunion shot or a portrait — then pin it to someone on the tree.</span>
-        </button>`;
+      strip.innerHTML = '';
       return;
     }
     const main = photos[0];
@@ -1108,16 +1051,16 @@ const app = {
     const count = document.getElementById('photo-count');
     if (count) {
       const n = (this.state.photos || []).length;
-      count.textContent = n ? n + ' photo' + (n === 1 ? '' : 's') + ' in the family album' : 'No photos yet — add the first one';
+      count.textContent = n ? n + ' photo' + (n === 1 ? '' : 's') : 'No photos yet';
     }
     if (!grid) return;
     const photos = this.state.photos || [];
     if (!photos.length) {
       grid.innerHTML = `
         <div class="photo-hero-empty">
-          <h3>Keep their faces close</h3>
-          <p>Save reunions, kitchen-table moments, and portraits of Cora Mae Walker’s descendants. Photos stay on this device.</p>
-          <button class="btn-primary" onclick="app.triggerPhotoPick()">Add first photo</button>
+          <h3>Add a photo</h3>
+          <p>It stays on this phone. You can set it as someone’s face on the tree.</p>
+          <button class="btn-primary" onclick="app.triggerPhotoPick()">Choose photo</button>
         </div>`;
       return;
     }
@@ -1150,29 +1093,25 @@ const app = {
     const files = Array.from(input.files || []).filter((f) => f.type.startsWith('image/'));
     input.value = '';
     if (!files.length) return;
-    if (files.length === 1) {
-      this.pendingPhotoFiles = files;
-      this.showModal('add-photo');
-      const preview = document.getElementById('photo-preview');
-      if (preview) {
-        const url = URL.createObjectURL(files[0]);
-        preview.style.backgroundImage = `url('${url}')`;
-        preview.dataset.previewUrl = url;
-      }
-      this.fillPhotoTagSelect();
-      document.getElementById('photo-caption').value = '';
-      document.getElementById('photo-as-portrait').checked = false;
-      return;
-    }
-    // Multi-upload: save quickly with default captions
-    this.showToast('Saving ' + files.length + ' photos…');
+    this.showToast(files.length === 1 ? 'Saving photo…' : `Saving ${files.length} photos…`);
+    let lastId = null;
     for (const file of files) {
-      await this.savePhotoBlob(file, '', [], false);
+      lastId = await this.savePhotoBlob(file, '', [], null);
     }
     await this.hydratePhotoUrls();
-    this.persist({ icon: 'PIC', title: `${files.length} photos added to the album`, desc: 'Family Photos' });
+    this.persist({
+      icon: 'PIC',
+      title: files.length === 1 ? 'Photo added' : `${files.length} photos added`,
+      desc: 'Family Photos',
+    });
     this.renderAll();
-    this.showToast('Photos saved');
+    this.navigate('photos');
+    if (files.length === 1 && lastId) {
+      this.openLightbox(lastId);
+      this.showToast('Saved — set as portrait if you want');
+    } else {
+      this.showToast('Photos saved');
+    }
   },
 
   fillPhotoTagSelect() {
@@ -1238,6 +1177,7 @@ const app = {
       createdAt: Date.now(),
     });
     Store.save(this.state);
+    return id;
   },
 
   openLightbox(id) {
@@ -1269,9 +1209,13 @@ const app = {
     const id = this.lightboxPhotoId;
     const photo = (this.state.photos || []).find((p) => p.id === id);
     if (!photo) return;
-    const memberId = photo.memberIds?.[0] || this.state.currentMemberId;
+    // Default to current user if untagged — simplest path
+    const memberId =
+      photo.memberIds?.[0] ||
+      this.state.members.find((m) => !m.isMatriarch && m.id === this.state.currentMemberId)?.id ||
+      this.state.members.find((m) => !m.isMatriarch)?.id;
     if (!memberId) {
-      this.showToast('Tag someone in this photo first');
+      this.showToast('Add yourself to the tree first');
       return;
     }
     (this.state.photos || []).forEach((p) => {
